@@ -34,7 +34,7 @@ export function validateManufacturing(value) {
     dimension(item.edgeLength ?? 0, 'Canto por pieza', true);
   }
   if (!Array.isArray(value.extras) || value.extras.length > 200) throw new Error('Insumos adicionales inválidos');
-  for (const e of value.extras) { text(e.name, 'Insumo'); if (!Number.isFinite(e.quantity) || e.quantity <= 0 || e.quantity > 1e9) throw new Error('Cantidad de insumo inválida'); text(e.unit, 'Unidad'); price(e.unitPrice); }
+  for (const e of value.extras) { if(e.auto!==undefined&&(typeof e.auto!=='boolean'||!identifier(e.id)))throw new Error('Referencia de insumo automático inválida'); text(e.name, 'Insumo'); if (!Number.isFinite(e.quantity) || e.quantity <= 0 || e.quantity > 1e9) throw new Error('Cantidad de insumo inválida'); text(e.unit, 'Unidad'); price(e.unitPrice); }
   return structuredClone(value);
 }
 const volume = s => s.kind === 'bar' ? s.length * s.area : s.length * s.width * s.thickness;

@@ -1,3 +1,15 @@
+# Verificación vigente — 0.8.0 (2026-12-01)
+
+Base main 87e5ae554fdfcbfd5c2159c80ac5f14e344f62d9. Node24.22.3: **76/76 archivos aprobados** en la suite completa. Después del endurecimiento final de receta obligatoria se repitió furnitureRegeneration y pasó. Sintaxis/importaciones relativas comprobadas en 170 módulos; diff sin errores.
+
+Casos nuevos: IDs por rol al variar dimensiones/estantes; preservación del documento original y piezas ajenas; actualización de origen; undo/redo; persistencia JSON; bloqueo por geometría/material, movimiento/fijación, mates, acciones, piezas compartidas o ausentes; desvincular sin borrar. Topología mixta 0→2→0 estantes.
+
+Kernel nativo: volumen eliminado por 8 pasos por lateral y 4 pilotos por definición horizontal coincide con cilindros analíticos. El conjunto probado no tiene errores ni interferencias. Se corrige el sentido de pilotos respecto a la convención hole existente, sin modificar kernel. Despiece: 16 tornillos para 2 estantes/2 por borde; 24 encuentros y 2.88 m declarados para mixto de 2 estantes y 120 mm por encuentro.
+
+DOM simulado: selección/edición, bloqueo, desvincular/exportar, cantidad automática actualizada, precio del mismo SKU, rechazo de precio de otro SKU y CSV parcial con advertencias. Suite previa de aire, partículas, movimiento, láser, bocetos y gestos pasa. No equivale a validar layout/GPU/dispositivo real ni fabricación/resistencia; esas verificaciones siguen pendientes según VERIFICACION.md.
+
+---
+
 # Verificación vigente — 0.7.0 (2026-12-01)
 
 Base main b99ed304a49ede5e1dd9a93c6777e915ac0cfc04, Node 24.22.3. **74/74 archivos de prueba aprobados** en la suite completa. Los casos finales adicionales de saneo de bloques, conservación del documento activo durante la medición y protección de informes se ejecutaron después y también aprobaron. Sintaxis/importaciones locales comprobadas en 168 módulos; diff limpio.

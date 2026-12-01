@@ -1,3 +1,13 @@
+## Casos manuales 0.8.0
+
+- A 320, 768 y 1024+ px: abrir Muebles, seleccionar receta, editar campos/uniones, recorrer con teclado, cerrar con Escape; comprobar scroll, foco y errores recuperables. QA visual pendiente.
+- Crear tableros 1000×1500×400, espesor18, estantes2, tornillos Ø4×30, paso4.5, piloto3×15 y 2 por borde. Verificar 16 tornillos, agujeros pasantes/pilotos y exportación local JSON.
+- Actualizar ancho1400 y estantes4; comprobar IDs de tapa/fondo/laterales, deshacer/rehacer, guardar y reabrir .proj3d. Cambiar origen XYZ desplaza el conjunto.
+- Editar lateral individualmente, fijar/mover instancia, agregar relación/acción o duplicarla fuera del mueble: verificar bloqueo y recuperación por Desvincular sin perder geometría.
+- Mixto con 2 estantes, 120 mm de cordón por unión: 24 encuentros y 2.88 m declarados. Verificar barras y miembros del JSON.
+- Guardar precio de tornillos, cambiar cantidad de estantes y recalcular: cantidad nueva, mismo precio. Cambiar diámetro/longitud: precio pendiente. Verificar advertencias parciales CSV/JSON.
+- Validar taladros, fijación de fondo/tablero-metal y resistencia en taller antes de producción. No hay validación GPU/dispositivo/taller automatizada.
+
 # Casos vigentes 0.3.0
 
 Automáticos: `npm test`; `node scripts/check-hopper-air.mjs` para conjunto a escala con carga y aire; `node scripts/benchmark-hopper.mjs` para primeros pasos de tamaño real (puede tardar y consumir >500 MiB).

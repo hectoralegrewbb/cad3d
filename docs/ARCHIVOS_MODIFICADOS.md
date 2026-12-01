@@ -1,3 +1,10 @@
+## 0.8.0 — alcance final
+
+- Core: furnitureState/furnitureJoinery nuevos; furniture, validation, manufacturing y manufacturingTakeoff extendidos por API pública.
+- UI/app: furniturePanel, manufacturingPanel y main; historial/guardado existente y protección frente a contexto obsoleto.
+- IO: manufacturingReport para advertencias parciales. Kernel/aire/movimiento/tacto intactos.
+- Tests: furnitureRegeneration y furniturePanel nuevos; documentación, README y marcadores package/index actualizados.
+
 # Archivos de esta entrega
 
 ## Modificados

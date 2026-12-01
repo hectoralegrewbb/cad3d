@@ -1,3 +1,14 @@
+## 0.8.0 — 2026-12-01 — Muebles asociativos y uniones declaradas
+
+Base main 87e5ae554fdfcbfd5c2159c80ac5f14e344f62d9. Etapa autorizada: actualizar muebles como conjunto y preparar uniones. Cambios coordinados core/UI/IO/app, sin modificar kernel, gestos, partículas ni movimiento.
+
+- Receta opcional versionada por mueble nuevo; regeneración de medidas, estantes y posición con IDs estables por rol. Agregado y actualización atómicos, guardado e historial existentes.
+- Bloqueo ante geometría/material editados, instancias movidas/fijadas, relaciones, acciones o reutilización externa. Desvincular conserva piezas e instancias; no se adivinan recetas de muebles anteriores.
+- Tableros: tornillo declarado, paso lateral y piloto de canto reales mediante la API existente de agujeros. Conteo automático y exportación JSON de encuentros/taladros locales.
+- Mixtos: encuentros de barras a tope identificados por miembro y longitud de cordón declarada por encuentro. Sin geometría ni resistencia de soldadura.
+- Fabricación global actualiza cantidades automáticas, conserva precio sólo para el mismo tornillo y marca advertencias como resultado parcial en UI/CSV/JSON.
+- Pendiente: QA visual a 320/768/1024+, dispositivo/taller, resistencia/cargas, fijación de fondo y madera a metal, herrajes completos, CNC, nesting de contornos y migración asistida de muebles anteriores. Las cotas manuales conservadas deben revisarse al cambiar geometría. No se refactoriza deuda legacy fuera de alcance.
+
 ## 0.7.0 — 2026-12-01 — Muebles y fabricación global
 
 Base revisada main b99ed304a49ede5e1dd9a93c6777e915ac0cfc04. Alcance confirmado: muebles de tableros y mixtos metal/madera; herramienta de materiales global para metal, plástico, APM y madera. Cambios coordinados en core, API kernel, worker IO y UI/app. Se preservan gestos táctiles, simulación y firmas existentes.

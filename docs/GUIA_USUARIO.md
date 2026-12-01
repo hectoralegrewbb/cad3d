@@ -1,3 +1,14 @@
+## Muebles editables y uniones — 0.8.0
+
+1. Abrí **Muebles** y creá un mueble de tableros o mixto. Los muebles de versiones anteriores permanecen como piezas independientes.
+2. Para tableros elegí **Tornillos declarados + taladros reales** y cargá medidas según proveedor/material. Para metal elegí **Metal a tope + cordón declarado** y longitud por encuentro.
+3. Volvé a Muebles, elegí el conjunto por nombre/ID, cambiá dimensiones, estantes u origen y pulsá **Actualizar mueble**. Deshacer restaura el conjunto completo.
+4. Si editaste/moviste/fijaste una pieza o la usaste fuera del mueble, la actualización se bloquea. **Desvincular conservando piezas** permite continuar manualmente, sin borrarlas.
+5. **Exportar uniones y taladros JSON** entrega encuentros por instancia/miembro y taladros en coordenadas locales del tablero; no es código CNC.
+6. Abrí **Materiales y cortes** para reextraer cantidades. Los insumos automáticos se actualizan; podés declarar precio. Cambiar diámetro/longitud de tornillo requiere revisar el precio. Agregá fondo, herrajes, adhesivos o fijaciones madera-metal como insumos manuales cuando corresponda.
+
+Revisá cotas manuales, apoyos, uniones, material y resistencia antes de fabricar. El cordón es una longitud declarada: no estima consumible ni verifica capacidad resistente.
+
 ## Unir segmentos de un conducto (0.2.1)
 
 1. Abrí **Conjunto** y su panel de propiedades. Marcá **Incluir en unión** en cada tramo estático que quieras conectar.

@@ -1,3 +1,13 @@
+## APIs adicionales 0.8.0
+
+| Archivo | API pública | Consumidores |
+|---|---|---|
+| core/furnitureState.js | normalizeFurnitureSpec, furnitureStatus, validateFurnitureState, firmas | furniture, joinery, validation, UI/app |
+| core/furniture.js | regenerateFurniture, relocateFurniture, detachFurniture; conserva generador/agregado | app, pruebas |
+| core/furnitureJoinery.js | furnitureConnections, furnitureManifest | furniture, manufacturingTakeoff, app |
+
+Estado puro sin kernel/UI. Joinery usa únicamente la API pública de estado; geometría usa comandos públicos existentes. UI recibe hooks; app coordina sustitución atómica e historial. Manufacturing consume el manifiesto público, sin importar lógica interna del generador.
+
 # Mapa de módulos — ElCad 3D 0.2
 
 | Módulo | Responsabilidad | API pública principal | Consumidores |

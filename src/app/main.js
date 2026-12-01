@@ -1,6 +1,8 @@
+import { furnitureStatus } from '../core/furnitureState.js';
+import { furnitureManifest } from '../core/furnitureJoinery.js';
 import { openManufacturingPanel } from '../ui/manufacturingPanel.js';
 import { openFurniturePanel } from '../ui/furniturePanel.js';
-import { furnitureProject, appendFurniture } from '../core/furniture.js';
+import { furnitureProject, appendFurniture, regenerateFurniture, relocateFurniture, detachFurniture } from '../core/furniture.js';
 import { manufacturingTakeoff } from '../core/manufacturingTakeoff.js';
 import { validateManufacturing } from '../core/manufacturing.js';
 import {openLaserPanel} from '../ui/laserPanel.js';
@@ -1461,23 +1463,35 @@ byId('manufacturingBtn').addEventListener('click', () => {
     bundle:files=>downloadBlob(zipStore(files.map(f=>({name:f.name,data:new TextEncoder().encode(f.data)}))),'materiales-y-cortes.zip'),
   }).catch(error=>setStatus(error.message,true));
 });
-byId('furnitureBtn').addEventListener('click',()=>openFurniturePanel({
+byId('furnitureBtn').addEventListener('click',()=>{
+  const snapshot=structuredClone(projectSnapshot()),signature=JSON.stringify(snapshot);
+  const fresh=()=>{if(JSON.stringify(projectSnapshot())!==signature)throw new Error('El proyecto cambió; cerrá y volvé a abrir Muebles');};
+  return openFurniturePanel({
+  list:()=> (snapshot.furnitureAssemblies??[]).map(r=>({...r,state:furnitureStatus(snapshot,r)})),
+  update:async(id,spec,placement,alive)=>{
+    fresh();if(!alive())return;
+    let next=regenerateFurniture(snapshot,id,spec);next=relocateFurniture(next,id,placement);
+    fresh();if(!alive())return;project=next;activatePart(project.activePartId,{already:true});setMode('3d');setScope('asm');afterProjectChange();setStatus('Mueble actualizado en una operación. Revisá cotas y encuentros.');
+  },
+  detach:id=>{fresh();project=detachFurniture(projectSnapshot(),id);afterProjectChange();setStatus('Receta desvinculada. Piezas e instancias conservadas.');},
+  export:id=>{fresh();const recipe=snapshot.furnitureAssemblies.find(r=>r.id===id);if(!recipe)throw new Error('El mueble no existe');downloadBlob(new Blob([JSON.stringify(furnitureManifest(snapshot,recipe),null,2)],{type:'application/json'}),'uniones-y-taladros.json');},
   add:async(spec,alive)=>{
-    const generated=furnitureProject(spec),before=JSON.stringify(projectSnapshot());let x=0;
+    fresh();const generated=furnitureProject(spec),before=JSON.stringify(projectSnapshot());let x=0;
     if(project.instances.length){await rebuildAssembly();if(lastAssembly?.errors?.length)throw new Error('Corregí el conjunto actual antes de ubicar el mueble');x=Math.max(0,...(lastAssembly?.instances??[]).map(i=>i.bounds?.[1]?.[0]??0))+100;}
     if(!alive())return;if(JSON.stringify(projectSnapshot())!==before)throw new Error('El proyecto cambió; reintentá');
     const next=appendFurniture(project,generated,[x,0,0]);project=next;
     activatePart(project.activePartId,{already:true});setMode('3d');setScope('asm');afterProjectChange();
     setStatus('Mueble agregado. Revisá uniones/herrajes; Materiales y cortes prepara el presupuesto global.');
   },
-}));
+});
+});
 
 byId('helpClose').addEventListener('click', () => (byId('helpModal').hidden = true));
 byId('helpModal').addEventListener('click', (event) => event.target.id === 'helpModal' && (byId('helpModal').hidden = true));
 const safeName = (text, fallback) => (text || fallback).replace(/[^\w-]+/g, '_');
 // Historial de documento completo: estructura, instancias y operaciones, con un paso por gesto.
 function sameProjectSnapshot(old,next) {
-  return old.parts.length===next.parts.length&&old.parts.every((p,i)=>p.id===next.parts[i].id&&p.part===next.parts[i].part)&&old.instances===next.instances&&old.assembly===next.assembly&&old.mates===next.mates&&old.simulation===next.simulation&&old.manufacturing===next.manufacturing;
+  return old.parts.length===next.parts.length&&old.parts.every((p,i)=>p.id===next.parts[i].id&&p.part===next.parts[i].part)&&old.instances===next.instances&&old.assembly===next.assembly&&old.mates===next.mates&&old.simulation===next.simulation&&old.manufacturing===next.manufacturing&&old.furnitureAssemblies===next.furnitureAssemblies;
 }
 function scheduleJournal() {
   if(restoringJournal)return;
