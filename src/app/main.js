@@ -1,3 +1,8 @@
+import { openManufacturingPanel } from '../ui/manufacturingPanel.js';
+import { openFurniturePanel } from '../ui/furniturePanel.js';
+import { furnitureProject, appendFurniture } from '../core/furniture.js';
+import { manufacturingTakeoff } from '../core/manufacturingTakeoff.js';
+import { validateManufacturing } from '../core/manufacturing.js';
 import {openLaserPanel} from '../ui/laserPanel.js';
 import {zipStore} from '../kernel/threeMf.js';
 import {alignedPlacement} from '../core/alignment.js';
@@ -1431,12 +1436,48 @@ function loadPart(part) {
 
 byId('saveBtn').addEventListener('click', saveFile);
 byId('helpBtn').addEventListener('click', () => (byId('helpModal').hidden = false));
+// Fabricación global: consultas sobre copias y guardia de vigencia del documento.
+byId('manufacturingBtn').addEventListener('click', () => {
+  const snapshot=structuredClone(projectSnapshot());
+  const signatureOf=value=>JSON.stringify({...value,manufacturing:undefined});
+  const signature=signatureOf(snapshot),valid=()=>signatureOf(projectSnapshot())===signature;
+  openManufacturingPanel({
+    valid,saved:()=>snapshot.manufacturing,
+    collect:async(progress,alive)=>{
+      const ids=new Set(snapshot.instances.map(i=>i.partId));
+      const selected=snapshot.parts.filter(p=>!snapshot.instances.length||ids.has(p.id)),readings=Object.create(null);
+      for(let i=0;i<selected.length;i++){
+        if(!alive())throw new Error('Extracción cancelada');if(!valid())throw new Error('El proyecto cambió');
+        progress(`Midiendo pieza ${i+1}/${selected.length}: ${selected[i].part.meta.name}`);
+        try{readings[selected[i].id]=await kernel.request('manufacturingPart',{part:selected[i].part});}
+        catch(error){readings[selected[i].id]={error:error.message};}
+      }
+      if(!valid())throw new Error('El proyecto cambió');
+      return manufacturingTakeoff(snapshot,readings,materialTable);
+    },
+    plan:(config,signal)=>geometryJob('manufacturing',config,{signal,timeout:60000}),
+    save:config=>{if(!valid())throw new Error('El proyecto cambió');project={...project,manufacturing:validateManufacturing(config)};afterProjectChange();},
+    file:(name,data,type)=>downloadBlob(new Blob([data],{type}),name),
+    bundle:files=>downloadBlob(zipStore(files.map(f=>({name:f.name,data:new TextEncoder().encode(f.data)}))),'materiales-y-cortes.zip'),
+  }).catch(error=>setStatus(error.message,true));
+});
+byId('furnitureBtn').addEventListener('click',()=>openFurniturePanel({
+  add:async(spec,alive)=>{
+    const generated=furnitureProject(spec),before=JSON.stringify(projectSnapshot());let x=0;
+    if(project.instances.length){await rebuildAssembly();if(lastAssembly?.errors?.length)throw new Error('Corregí el conjunto actual antes de ubicar el mueble');x=Math.max(0,...(lastAssembly?.instances??[]).map(i=>i.bounds?.[1]?.[0]??0))+100;}
+    if(!alive())return;if(JSON.stringify(projectSnapshot())!==before)throw new Error('El proyecto cambió; reintentá');
+    const next=appendFurniture(project,generated,[x,0,0]);project=next;
+    activatePart(project.activePartId,{already:true});setMode('3d');setScope('asm');afterProjectChange();
+    setStatus('Mueble agregado. Revisá uniones/herrajes; Materiales y cortes prepara el presupuesto global.');
+  },
+}));
+
 byId('helpClose').addEventListener('click', () => (byId('helpModal').hidden = true));
 byId('helpModal').addEventListener('click', (event) => event.target.id === 'helpModal' && (byId('helpModal').hidden = true));
 const safeName = (text, fallback) => (text || fallback).replace(/[^\w-]+/g, '_');
 // Historial de documento completo: estructura, instancias y operaciones, con un paso por gesto.
 function sameProjectSnapshot(old,next) {
-  return old.parts.length===next.parts.length&&old.parts.every((p,i)=>p.id===next.parts[i].id&&p.part===next.parts[i].part)&&old.instances===next.instances&&old.assembly===next.assembly&&old.mates===next.mates&&old.simulation===next.simulation;
+  return old.parts.length===next.parts.length&&old.parts.every((p,i)=>p.id===next.parts[i].id&&p.part===next.parts[i].part)&&old.instances===next.instances&&old.assembly===next.assembly&&old.mates===next.mates&&old.simulation===next.simulation&&old.manufacturing===next.manufacturing;
 }
 function scheduleJournal() {
   if(restoringJournal)return;
@@ -1703,7 +1744,7 @@ const asmPanel = new AssemblyPanel(byId('asmPanel'), {
   onWeld: async ids => {
     if (welding) return;
     if (ids.length < 2) return setStatus('Marcá al menos dos segmentos del conjunto para unir.', true);
-    if (project.parts.length >= projects.MAX_PARTS) return setStatus('La unión crea una pieza nueva. Liberá un cupo del catálogo del proyecto (máximo 8) y reintentá.', true);
+    if (project.parts.length >= projects.MAX_PARTS) return setStatus(`La unión crea una pieza nueva. Liberá un cupo del catálogo del proyecto (máximo ${projects.MAX_PARTS}) y reintentá.`, true);
     const actions = getScene().actions ?? [];
     if (actions.some(action => action.targets?.some(id => ids.includes(id)))) return setStatus('Quitá las acciones de movimiento de estos segmentos antes de convertirlos en una pieza fija.', true);
     welding = true;

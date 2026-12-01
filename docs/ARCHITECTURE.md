@@ -67,3 +67,9 @@ Las ediciones se aplican por `commands.replaceSketchEntities` en una sola transa
 Un boceto puede incluir `entityGroups: [{ id, name, kind, entityIds }]`, con pertenencia exclusiva por entidad. No se introduce un árbol geométrico ni copias enlazadas. Crear la repetición y su grupo es una única transacción mediante `addEntityPattern`, que reutiliza `addEntities`. IDs de copias recibidos se descartan para conservar asignación propia.
 
 El plegado de carpetas y tarjetas vive en un Map del panel, con clave pieza/boceto/elemento, fuera del documento e historial. Se conserva durante refrescos y undo/redo; abrir otro proyecto limpia ese estado. El kernel ignora estos metadatos; se verifica igualdad de volumen y caja antes/después de desagrupar.
+
+## Fabricación y muebles 0.7.0
+
+Configuración opcional `project.manufacturing` versión 1, validada en frontera e incluida en comparación de historial. Lecturas de compra sobre copias B-Rep completas; el documento activo y las instancias permanecen intactos. La firma del proyecto, excluyendo sólo configuración de fabricación, bloquea guardar/exportar lecturas obsoletas. Instancias repetidas multiplican el consumo; las medidas se extraen en coordenadas locales.
+
+La distribución es pura y determinista en `core/manufacturing`; ejecución por `geometryJob` en worker cancelable. Placas: guillotina rectangular, barras: best-fit decreciente, bloques: uno por pieza. Conservación volumétrica incluye corte/saneo y remanentes. No se introduce un solver paramétrico global de muebles. Catálogo máximo 64 por constante compartida.

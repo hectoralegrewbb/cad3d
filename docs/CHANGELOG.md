@@ -1,3 +1,13 @@
+## 0.7.0 — 2026-12-01 — Muebles y fabricación global
+
+Base revisada main b99ed304a49ede5e1dd9a93c6777e915ac0cfc04. Alcance confirmado: muebles de tableros y mixtos metal/madera; herramienta de materiales global para metal, plástico, APM y madera. Cambios coordinados en core, API kernel, worker IO y UI/app. Se preservan gestos táctiles, simulación y firmas existentes.
+
+- Catálogo elevado de 8 a 64 definiciones con límite compartido por comandos/validación. No es promesa de rendimiento.
+- Generadores por medidas de mueble abierto de tableros y estructura mixta, con instancias de piezas repetidas; agregado al conjunto sin sustituir piezas existentes.
+- Materiales y cortes: extracción B-Rep local, cantidades del conjunto, exclusiones explícitas, placas/barras/bloques, saneo, corte, orientación/veta, retazos, densidad/precios desconocidos, cantos e insumos manuales.
+- Distribución heurística en worker cancelable, sin óptimo garantizado; CSV/JSON/croquis SVG en ZIP, configuración versionada en proyecto e historial. No genera CNC ni despieza automáticamente sólidos compuestos.
+- Pendiente: FEA/cargas, herrajes/taladros automáticos, nesting de contornos reales, inventario de retazos, sobremedidas/regeneración asociativas y QA visual/taller. La lista de corte legacy de perfiles mantiene densidad fija de acero; el módulo global nuevo utiliza densidad declarada. No se refactoriza esa API fuera de alcance.
+
 ## Sin publicar — 2026-11-19 — Gestos táctiles (primer paso de la versión móvil)
 
 Alcance: `src/ui/touchGestures.js` (nuevo), `sketchEditor.js`, `planoView.js`, `viewer.js`. No se modifica kernel, modelo de datos ni escritorio (mouse y lápiz no pasan por los gestos).

@@ -275,6 +275,16 @@ export function createKernelService(rep) {
 
     // Lazos (exterior + agujeros) de la cara plana más grande de la pieza activa, para el DXF de láser.
     laserFaces(){if(!current?.shape)throw new Error('No hay un sólido B-Rep.');return planarFaces(rep,current.shape);},
+    manufacturingPart({part}) {
+      const built=buildPart(rep,part);
+      try {
+        if(!built.shape||built.meshOnly?.length||Object.keys(built.paramErrors??{}).length||Object.values(built.results).some(r=>r.status==='error'))throw new Error('Requiere sólido B-Rep completo sin operaciones fallidas');
+        const [lo,hi]=built.shape.boundingBox.bounds;
+        const volume=rep.measureVolume(built.shape);
+        if(!(volume>0)||!Number.isFinite(volume))throw new Error('Volumen no válido');
+        return {volume,bounds:{min:lo,max:hi,size:hi.map((v,i)=>v-lo[i])}};
+      }finally{built.shape?.delete?.();}
+    },
     laserDocument({part,faceIndex}={}){
       const built=buildPart(rep,part);try{
         const errors=Object.values(built.results).filter(r=>r.status==='error');

@@ -91,3 +91,9 @@ Manuales pendientes en navegador con WebGL, a 320/768/1024+ px: abrir proyecto a
 Automáticos: `entityGroups.test.mjs` cubre fila/círculo/elipse, original incluido, persistencia, nombre inválido, desagrupado, limpieza al borrar/recortar/unir, repetir un miembro, validación de referencias y undo/redo. Comprueba volumen/caja B-Rep idénticos antes/después de desagrupar. `entityGroupsPanel.test.mjs` comprueba carpetas lazy, estado de plegado tras rerender, separación por pieza, renombrado como texto y desagrupado.
 
 Pendiente manual a 320/768/1024+ px: crear una repetición de 24 elementos, desplegar con teclado, editar miembro, plegar, refrescar por una edición, renombrar, borrar un miembro, guardar/reabrir, desagrupar y Ctrl+Z. Confirmar foco visible y contador. El DOM simulado no valida layout/GPU real.
+
+## Verificación 0.7.0
+
+`manufacturing.test.mjs`: conservación, guillotina sin solapes, sierra/saneo, orientación fija/giro, bloques y desconocidos. `furnitureManufacturing.test.mjs`: muebles de 2400×2200×600 mm, B-Rep sin interferencias en los casos probados, cantidades globales, bloques/cortes, guardado, 64 definiciones y agregado sin borrar el proyecto. `manufacturingPanel.test.mjs`: eventos CSV/ZIP/configuración, exclusiones, cálculo obsoleto, extracción fallida y generador.
+
+Pendiente manual: prueba de aceptación en MUEBLES_Y_FABRICACION.md; responsive 320/768/1024+, croquis y cortes en taller, proveedores/materiales reales y estructuras con cargas. DOM y kernel Node no sustituyen GPU ni validación industrial.

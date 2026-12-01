@@ -1,3 +1,5 @@
+import { MAX_PROJECT_PARTS } from './projectLimits.js';
+import { validateManufacturing } from './manufacturing.js';
 import { particleConfig } from './particleConfig.js';
 import { solveAssemblyMates } from './assemblyMates.js';
 // Frontera de archivos: validar antes de sustituir el documento abierto.
@@ -71,7 +73,7 @@ export function validatePart(part) {
 }
 export function validateProject(data) {
   if (!object(data) || data.format !== 'elcad3d-project' || data.version !== 1) fail('formato o versión no compatible');
-  if (!Array.isArray(data.parts) || !data.parts.length || data.parts.length > 8 || !Array.isArray(data.instances) || data.instances.length > 10000) fail('piezas o instancias');
+  if (!Array.isArray(data.parts) || !data.parts.length || data.parts.length > MAX_PROJECT_PARTS || !Array.isArray(data.instances) || data.instances.length > 10000) fail('piezas o instancias');
   const ids = new Set();
   const parts = data.parts.map((p) => {
     if (!object(p) || !id(p.id) || ids.has(p.id)) fail('ID de pieza');
@@ -85,6 +87,7 @@ export function validateProject(data) {
   });
   if (!ids.has(data.activePartId)) fail('pieza activa inexistente');
   if(data.assembly?.drawing?.views)data.assembly.drawing.views.forEach(v=>{if(!id(v.id))fail('ID de vista de conjunto');});
+  if(data.manufacturing!==undefined)validateManufacturing(data.manufacturing);
   if(data.simulation!==undefined)particleConfig(data.simulation);
   if(data.mates&&!Array.isArray(data.mates))fail('relaciones de conjunto');
   const result={ ...data, parts, counters: { ...(data.counters ?? {}) } };

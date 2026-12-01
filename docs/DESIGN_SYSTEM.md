@@ -38,3 +38,7 @@ Se reutilizan botones, estados focus/hover/disabled y barra adaptable existentes
 ## Carpetas de repeticiones 0.6.1
 
 Encabezado nativo details/summary con nombre que admite salto, indicador de despliegue y contador de miembros. Estado inicial plegado; formularios internos diferidos al abrir. Teclado y foco usan comportamiento nativo y estilos existentes; hover/active refuerzan el encabezado. Error de nombre con aria-live y recuperación editando el campo. Sin animaciones ni cargas artificiales nuevas.
+
+## Materiales/muebles 0.7.0
+
+Acceso global desde barra superior. Modal ancho con grupos de formato, piezas plegables, estado aria-live, aria-busy e inert durante cálculo, errores recuperables y cancelación por cierre. Tablas con desplazamiento interno, campos fluidos, croquis escalados y controles táctiles a 320px. Se reutilizan estados hover/focus/active/disabled y movimiento reducido existentes.

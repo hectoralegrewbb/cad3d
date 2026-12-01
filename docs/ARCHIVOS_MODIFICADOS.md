@@ -117,3 +117,7 @@ Nueva API `src/core/sketchEditing.js` y tres archivos de pruebas `tests/sketchEd
 ## Entrega 0.6.1
 
 Cambios puntuales en `src/core/commands.js`, `src/core/validation.js`, `src/ui/propertiesPanel.js`, `src/app/main.js`, `styles.css`; versión/README/documentación. Pruebas nuevas: `tests/entityGroups.test.mjs` y `tests/entityGroupsPanel.test.mjs`. Kernel, formato principal versión 1, vendor y simulaciones sin cambios.
+
+## Entrega 0.7.0
+
+Nuevos: core/manufacturing, manufacturingTakeoff, furniture, projectLimits; io/manufacturingReport; ui/manufacturingPanel, furniturePanel; tres suites nuevas y análisis MUEBLES_Y_FABRICACION.md. Integraciones quirúrgicas: projectModel/validation, método kernelService, geometryWorker, app, busyBar, UI, HTML/estilos/versión/documentación. Gestos táctiles y simulación existentes preservados.

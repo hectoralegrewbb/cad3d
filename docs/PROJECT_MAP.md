@@ -70,3 +70,18 @@ Las funciones de geometría reciben datos numéricos resueltos y devuelven datos
 ## Repeticiones agrupadas 0.6.1
 
 `core/commands.js` agrega las APIs públicas `addEntityPattern`, `renameEntityGroup`, `ungroupEntities`; conserva firmas existentes. `removeEntity`/`replaceSketchEntities` limpian membresías. `core/validation.js` valida grupos y reconstituye el contador `group`. `PropertiesPanel` consume metadatos por hooks de app y expone `resetEntityUi`; sólo monta formularios de una carpeta al abrirla. Los grupos no son operaciones B-Rep ni instancias de conjunto.
+
+## Muebles/fabricación 0.7.0
+
+| Archivo | API pública | Consumidores |
+|---|---|---|
+| core/manufacturing.js | validateManufacturing, planManufacturing | validación, worker geométrico, panel |
+| core/manufacturingTakeoff.js | manufacturingTakeoff | composición app; lecturas clonables y APIs públicas de expresiones/perfiles |
+| core/furniture.js | furnitureProject, appendFurniture | app y pruebas; consume commands/projectModel públicos |
+| core/projectLimits.js | MAX_PROJECT_PARTS | projectModel y validación |
+| kernel/kernelService.js | manufacturingPart (consulta adicional) | app; no reemplaza el documento activo |
+| io/manufacturingReport.js | manufacturingCsv, cuttingSvg | panel |
+| ui/manufacturingPanel.js | openManufacturingPanel | app por hooks |
+| ui/furniturePanel.js | openFurniturePanel | app por hooks |
+
+El worker geométrico admite `manufacturing` por la API `geometryJob` existente. No hay importaciones de UI hacia el cálculo ni objetos OpenCascade fuera de su worker.

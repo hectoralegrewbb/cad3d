@@ -265,3 +265,23 @@ button:focus-visible,summary:focus-visible,[tabindex]:focus-visible { outline:2p
 .entity-group-controls input { width:100%;min-width:0;box-sizing:border-box; }
 .entity-group-controls .err-block:empty { display:none; }
 @media(max-width:480px) { .entity-group > summary { flex-wrap:wrap; }.entity-group-count { margin-inline-start:auto; } }
+/* Fabricación global: tablas desplazables, formularios fluidos y croquis de brutos. */
+.manufacturing-modal { width:min(76rem,96vw);max-width:96vw;max-height:92dvh;overflow:auto; }
+.manufacturing-actions { display:flex;flex-wrap:wrap;gap:.5rem;margin-block:.75rem; }
+.manufacturing-stock { border:1px solid var(--line);border-radius:.5rem;padding:.7rem;margin-block:.7rem; }
+.manufacturing-stock>summary { cursor:pointer;font-weight:600;overflow-wrap:anywhere;padding:.4rem; }
+.manufacturing-fields { display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,18rem),1fr));gap:.6rem;margin-block:.5rem; }
+.manufacturing-table { max-width:100%;overflow:auto; }
+.manufacturing-table table { width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums; }
+.manufacturing-table th,.manufacturing-table td { text-align:left;padding:.6rem;border-bottom:1px solid var(--line);min-width:6rem; }
+.manufacturing-previews { display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,24rem),1fr));gap:.75rem; }
+.manufacturing-previews figure { margin:0;padding:.5rem;border:1px solid var(--line);min-width:0; }
+.manufacturing-previews img { display:block;width:100%;height:auto;max-height:22rem;object-fit:contain; }
+.manufacturing-extra { display:flex;flex-wrap:wrap;gap:.5rem;border-bottom:1px solid var(--line);padding:.6rem; }
+.manufacturing-modal .field { min-width:0; }
+.manufacturing-modal .btn:focus-visible,.furniture-modal .btn:focus-visible { outline:2px solid var(--accent);outline-offset:2px; }
+.manufacturing-modal .btn:hover:not(:disabled),.furniture-modal .btn:hover:not(:disabled) { filter:brightness(1.12); }
+.manufacturing-modal .btn:active,.furniture-modal .btn:active { filter:brightness(.9); }
+.manufacturing-modal .btn:disabled,.furniture-modal .btn:disabled { opacity:.5; }
+.furniture-modal { width:min(34rem,96vw);max-height:92dvh;overflow:auto; }
+@media(max-width:767px) { .manufacturing-actions .btn { flex:1 1 10rem;min-height:2.75rem; }.manufacturing-modal input,.manufacturing-modal select,.furniture-modal input,.furniture-modal select { min-height:2.75rem;font-size:1rem; }.manufacturing-modal,.furniture-modal { padding:.75rem; } }

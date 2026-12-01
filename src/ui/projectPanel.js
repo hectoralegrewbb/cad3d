@@ -3,7 +3,7 @@ import { button, el, field, section, selectInput } from './dom.js';
 import { MAX_PARTS } from '../core/projectModel.js';
 import { partColor } from '../core/partColor.js';
 
-// Panel de proyecto: lista de piezas (máx. 8), activa, duplicar, eliminar y agregar al ensamble.
+// Panel de proyecto: lista de piezas (hasta el límite compartido del proyecto), activa, duplicar, eliminar y agregar al ensamble.
 export class ProjectPanel {
   constructor(container, handlers) {
     this.container = container;

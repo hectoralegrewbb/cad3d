@@ -69,3 +69,9 @@ Se validan extremos finitos, radios, tramos nulos, rangos, solapes y referencias
 `entityGroups` vive en el boceto del archivo .part3d/.proj3d y en la persistencia local existente. Lo leen validación, comandos y panel; no lo usa el cálculo físico. Se elimina con Desagrupar, al borrar el último miembro o al borrar el boceto/proyecto. `counters.group` evita reutilizar IDs y se reconstruye al cargar. No cambia auth, fetch ni infraestructura de guardado.
 
 Se validan nombres de 1 a 80 caracteres, tipos de repetición, IDs únicos, pertenencias existentes/exclusivas y límites (2000 grupos por boceto). Los nombres usan textContent. El plegado sólo vive en memoria del panel y se limpia al abrir otro proyecto.
+
+## Fabricación 0.7.0
+
+Datos nuevos: `project.manufacturing` contiene versión, moneda, formatos, piezas/brutos e insumos. Se guarda con .proj3d/autoguardado existente y se lee por validación/panel; se elimina con el proyecto o reemplazando su configuración. Los manuales pueden quitarse en UI. El historial es de sesión y permite revertir el cambio. Informes/croquis son descargas explícitas, sin envío remoto; no se agrega auth, fetch ni backend.
+
+IDs y referencias de formato únicos, cantidades enteras (hasta 2000 expandidas), 200 formatos, dimensiones hasta 100000 mm, densidad/precio finitos y coherencia de espesores/volumen/minimos geométricos validados antes del worker y del guardado. Un precio/densidad desconocidos se conservan como null. El CSV protege valores textuales y SVG escapa etiquetas. URLs temporales de croquis se revocan al cargar, recalcular o cerrar. Consultas fallidas se registran como exclusiones, no como cero material.

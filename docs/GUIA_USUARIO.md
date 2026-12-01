@@ -276,3 +276,13 @@ Al usar **Repetir (fila · círculo · elipse) → Crear copias**, el panel mues
 Dentro de la carpeta podés cambiar el nombre o usar **Desagrupar**, que mantiene todas las entidades. Borrar un miembro actualiza el contador; borrar el último elimina la carpeta. El grupo se guarda al guardar el proyecto; el plegado se conserva durante la sesión. Ctrl+Z/Ctrl+Y deshacen y rehacen los cambios del documento.
 
 Las repeticiones anteriores a 0.6.1 no se agrupan automáticamente. Una carpeta organiza las copias; editar el original no actualiza automáticamente el resto. Repetir un miembro lo mueve a una carpeta nueva con sus copias.
+
+## Muebles y material global (0.7.0)
+
+**Muebles** agrega un mueble abierto de tableros o una estructura mixta por medidas, conservando tu proyecto. Cambiá dimensiones y estantes; revisá el conjunto. Las uniones/herrajes y las cargas admisibles quedan por definir.
+
+**Materiales y cortes** mide las definiciones usadas y cuenta sus instancias. Sin instancias toma una unidad por definición. Ajustá formatos comerciales (los iniciales son ejemplos), sierra/saneo, densidad, precios y orientación. Los detalles de cada pieza permiten aumentar su bruto y declarar cantos. Agregá insumos y materiales/piezas manuales —por ejemplo APM con grado/densidad del proveedor—. Calculá en el worker y descargá CSV o ZIP con croquis SVG/configuración/informe. Hay exclusiones visibles para piezas inválidas o sólo malla; el informe parcial las conserva.
+
+La configuración se guarda con el proyecto. Medidas/cantidades del CAD se reextraen al abrir; formato, orientación, cantos e insumos se conservan. Cambiar el proyecto vuelve obsoleto el cálculo abierto: cerrá y abrí de nuevo. Un bruto mayor que la placa/barra se rechaza, sin dividirlo automáticamente. Bloques: uno por pieza; placas: rectángulos envolventes, no contornos finales ni CNC. La densidad de catálogo es referencial y cambiarla aquí no modifica el material del sólido CAD.
+
+Análisis y fases siguientes: `docs/MUEBLES_Y_FABRICACION.md`.
