@@ -1,3 +1,15 @@
+## Casos manuales 0.9.0
+
+- Abrir Muebles a320/768/1024+; desplegar las seis familias, recorrer con teclado, comprobar foco, scroll, referencias largas, estados de error y cierre. QA visual/dispositivo pendiente.
+- Tableros1000×1500×500,2 estantes:2 cajones en hueco1,2 puertas en hueco2, ruedas100 mm, escuadras activas. Verificar laterales, fondo/testeros/fachadas de cajón, manijas, rieles,4 bisagras,4 ruedas y8 escuadras.
+- Verificar altura total1500 mm, taladros/cazoletas, fachada en contacto con caja y ausencia de agujeros de rueda en tapa/estantes. Herrajes y manijas pueden sobresalir del perímetro del cuerpo.
+- Repetir en mixto; revisar advertencia de montaje a metal y ausencia de mecanizados automáticos al tubo. Seleccionar0 estantes requiere hueco1.
+- Cambiar a1 cajón y ancho1100; verificar IDs de funciones conservadas, guardar/reabrir, deshacer/rehacer. Volver a0 complementos conserva el mueble base.
+- Forzar cajón demasiado alto, cazoleta más profunda que tablero, misma bahía puerta/cajón o apoyo más alto que cuerpo: mensaje recuperable y ningún cambio parcial. Corregir y reintentar.
+- Fabricación: correderas2 pares, manijas4, bisagras4, ruedas4, escuadras8 en caso anterior. Insumos comprados no generan placas. Duplicar un riel externo bloquea la receta y compra pares enteros. Quitar todas las ruedas reduce su compra a0 con otras instancias presentes.
+- Exportar manifiesto, CSV y ZIP; revisar cantidades, campos/referencias y advertencias parciales. Cambiar dimensiones/referencia del herraje requiere precio de la nueva especificación.
+- Verificar en taller cazoletas/patrones, tornillos, unión de caja/fondo/fachada, adaptadores metálicos y capacidad de carga. No hay certificación ni simulación cinemática.
+
 ## Casos manuales 0.8.0
 
 - A 320, 768 y 1024+ px: abrir Muebles, seleccionar receta, editar campos/uniones, recorrer con teclado, cerrar con Escape; comprobar scroll, foco y errores recuperables. QA visual pendiente.

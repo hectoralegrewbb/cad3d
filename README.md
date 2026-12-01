@@ -1,6 +1,8 @@
-# ElCad 3D 0.8.0 — muebles y fabricación global
+# ElCad 3D 0.9.0 — muebles, cajones y complementos
 
-Muebles 0.8.0: seleccioná una receta en **Muebles** para actualizar medidas/estantes/origen; uniones de tornillos con taladros reales o cordón metálico declarado, exportación JSON y cantidades automáticas en **Materiales y cortes**. Las piezas editadas o compartidas bloquean la actualización y pueden desvincularse conservando geometría. Muebles previos permanecen independientes. Ver docs/GUIA_USUARIO.md.
+En **Muebles → Cajones y complementos**: cajones, puertas, correderas, bisagras, manijas, patas/ruedas y escuadras. Piezas fabricadas y componentes comprados separados en **Materiales y cortes**. Patrones de montaje editables; faltantes de ensamble/metal explícitos en el informe. Ver docs/GUIA_USUARIO.md.
+
+Muebles 0.9.0: seleccioná una receta en **Muebles** para actualizar medidas/estantes/origen; uniones de tornillos con taladros reales o cordón metálico declarado, exportación JSON y cantidades automáticas en **Materiales y cortes**. Las piezas editadas o compartidas bloquean la actualización y pueden desvincularse conservando geometría. Los muebles sin receta permanecen independientes. Ver docs/GUIA_USUARIO.md.
 
 - **DXF láser** abre selección de pieza y cara, vista previa 2D y lote ZIP con DXF separados y cantidades. R2000 o R12, 1:1 en mm, arcos/círculos conservados. Kerf en CAM. Perfiles complejos requieren revisión; no se desarrolla chapa automáticamente.
 - **Engranaje**: juego por rueda, coeficientes de cabeza/pie, medición teórica por diámetro y salto de dientes; referencias en el modelo.

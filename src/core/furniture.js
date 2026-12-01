@@ -1,3 +1,4 @@
+import {furnitureAccessoryPlan, furnitureBodySpec} from './furnitureAccessories.js';
 import { furnitureConnections } from './furnitureJoinery.js';
 import { normalizeFurnitureSpec, partFurnitureSignature, instanceFurnitureSignature, furnitureStatus } from './furnitureState.js';
 import { createPart } from './partModel.js';
@@ -7,18 +8,21 @@ import { profileCatalog } from '../kernel/frameGeometry.js';
 
 // Generadores de taller básicos: cada tablero es una definición reutilizable y editable.
 export function furnitureProject(input) {
-  const s=normalizeFurnitureSpec(input);
+  const spec=normalizeFurnitureSpec(input),s=furnitureBodySpec(spec);
   if(s.width<=2*s.thickness||s.height<=(s.shelves+2)*s.thickness||s.depth<=s.back+2*s.thickness)throw new Error('Las medidas no dejan espacio para los tableros');
+  const accessory=furnitureAccessoryPlan(spec);
   let result=null;const partRoles=new Map(),instanceRoles=new Map();
   const addPart=(name,part)=>{if(!result)result=projects.createProject(part);else result=projects.addPart(result,part);partRoles.set(result.activePartId,name);return result.activePartId;};
   const board=(name,l,w,t)=>{let p=createPart(name);p=commands.updateMeta(p,{material:s.boardMaterial});p=commands.addFeature(p,'sketch');p=commands.addEntity(p,'sketch1',{t:'rect',x:0,y:0,w:l,h:w,centered:false});return commands.addFeature(p,'extrude',{sketch:'sketch1',depth:t});};
-  const place=(id,pos,rot=[0,0,0],role='')=>{result=projects.addInstance(result,id,pos);result=projects.updateInstance(result,result.instances.at(-1).id,{rot});instanceRoles.set(result.instances.at(-1).id,role);};
+  const place=(id,pos,rot=[0,0,0],role='')=>{result=projects.addInstance(result,id,[pos[0],pos[1],pos[2]+accessory.lift]);result=projects.updateInstance(result,result.instances.at(-1).id,{rot});instanceRoles.set(result.instances.at(-1).id,role);};
   if(s.kind==='cabinet'){
-    const side=addPart('Laterales',board('Lateral',s.height,s.depth-s.back,s.thickness));place(side,[0,0,s.height],[0,90,0],'left');place(side,[s.width-s.thickness,0,s.height],[0,90,0],'right');
+    const side=addPart('Laterales',board('Lateral',s.height,s.depth-s.back,s.thickness));place(side,[0,0,s.height],[0,90,0],'left');const right=accessory.splitSides?addPart('LateralDerecho',board('Lateral derecho',s.height,s.depth-s.back,s.thickness)):side;place(right,[s.width-s.thickness,0,s.height],[0,90,0],'right');
     const shelf=addPart('Horizontales',board('Base, tapa y estantes',s.width-2*s.thickness,s.depth-s.back,s.thickness));
-    for(let i=0;i<s.shelves+2;i++)place(shelf,[s.thickness,0,i*(s.height-s.thickness)/(s.shelves+1)],[0,0,0],i===0?'bottom':i===s.shelves+1?'top':`shelf-${i}`);
+    const shelfWithBrackets=spec.accessories.brackets.enabled&&s.shelves?addPart('EstanteEscuadras',board('Estante con escuadras',s.width-2*s.thickness,s.depth-s.back,s.thickness)):shelf;
+    const bottom=accessory.splitBottom?addPart('BaseApoyos',board('Base con apoyos',s.width-2*s.thickness,s.depth-s.back,s.thickness)):shelf;
+    for(let i=0;i<s.shelves+2;i++)place(i===0?bottom:i===s.shelves+1?shelf:shelfWithBrackets,[s.thickness,0,i*(s.height-s.thickness)/(s.shelves+1)],[0,0,0],i===0?'bottom':i===s.shelves+1?'top':`shelf-${i}`);
     const back=addPart('Fondo',board('Fondo',s.width,s.height,s.back));place(back,[0,s.depth,0],[90,0,0],'back');
-    result.name=`Mueble ${s.width}×${s.height}×${s.depth}`;
+    result.name=`Mueble ${spec.width}×${spec.height}×${spec.depth}`;
   }else{
     const profile=profileCatalog[s.profile];if(!profile||profile.kind!=='tube'||profile.w!==profile.h)throw new Error('Elegí un tubo cuadrado del catálogo');
     const px=profile.w,py=profile.h;
@@ -32,10 +36,10 @@ export function furnitureProject(input) {
     let p=commands.updateMeta(createPart('Estructura metálica'),{material:s.metalMaterial});p=commands.addFeature(p,'frame',{profile:s.profile,members,mitre:false});const frame=addPart('Estructura',p);place(frame,[0,0,0],[0,0,0],'frame');
     const top=addPart('Tapa',board('Tapa de apoyo',s.width,s.depth,s.thickness));place(top,[0,0,s.height-s.thickness],[0,0,0],'top');
     if(s.shelves){const shelf=addPart('Estantes',board('Estante entre postes',s.width-2*px,s.depth,s.thickness));levels.slice(0,-1).forEach((z,i)=>place(shelf,[px,0,z+py/2],[0,0,0],`shelf-${i+1}`));}
-    result.name=`Mueble mixto ${s.width}×${s.height}×${s.depth}`;
+    result.name=`Mueble mixto ${spec.width}×${spec.height}×${spec.depth}`;
   }
   if(s.kind==='cabinet'&&s.joinery.mode==='screws') {
-    const connection=furnitureConnections(s);
+    const connection=furnitureConnections(spec);if(accessory.splitSides)connection.drills.LateralDerecho=connection.drills.Laterales;if(accessory.splitBottom)connection.drills.BaseApoyos=connection.drills.Horizontales;if(spec.accessories.brackets.enabled&&s.shelves)connection.drills.EstanteEscuadras=connection.drills.Horizontales;
     for(const [role,holes]of Object.entries(connection.drills)){
       const partId=[...partRoles].find(([,r])=>r===role)?.[0];if(!partId)continue;
       let part=result.parts.find(e=>e.id===partId).part;
@@ -43,8 +47,36 @@ export function furnitureProject(input) {
       result=projects.updatePart(result,partId,part);
     }
   }
+  for(const definition of accessory.definitions){
+    const shape=definition.shape;let part=createPart(definition.name);
+    part=commands.updateMeta(part,{material:definition.purchase?'':s.boardMaterial,...(definition.purchase?{purchased:definition.purchase}:{})});
+    const prism=(entity,depth,plane='XY',offset=0)=>{part=commands.addFeature(part,'sketch',{plane,offset});const id=part.features.at(-1).id;part=commands.addEntity(part,id,entity);part=commands.addFeature(part,'extrude',{sketch:id,depth});};
+    const rect=(x,y,w,h,depth,offset=0)=>prism({t:'rect',x,y,w,h,centered:false},depth,'XY',offset);
+    if(shape.kind==='box')rect(0,0,shape.w,shape.d,shape.h);
+    else if(shape.kind==='cup')prism({t:'circle',x:0,y:0,d:shape.diameter},shape.depth);
+    else if(shape.kind==='handle'){
+      const b=shape.bar,w=shape.pitch+b,h=shape.projection;
+      prism({t:'poly',closed:true,pts:[[0,0],[w,0],[w,h],[w-b,h],[w-b,b],[b,b],[b,h],[0,h]].map(([x,y])=>({x,y}))},b);
+    }else if(shape.kind==='bracket'){
+      rect(0,0,shape.thickness,shape.size,shape.size);rect(0,0,shape.size,shape.size,shape.thickness,shape.size-shape.thickness);
+    }else{
+      const half=shape.plate/2;rect(-half,-half,shape.plate,shape.plate,4,-4);
+      if(shape.kind==='legs')prism({t:'circle',x:0,y:0,d:shape.width},shape.height-2,'XY',-shape.height);
+      else{
+        const radius=shape.width/2,axle=-shape.height+radius;
+        prism({t:'circle',x:0,y:axle,d:radius*2},shape.width*.4,'XZ',shape.width*.2);
+        rect(-shape.width*.12,-shape.width*.15,shape.width*.24,shape.width*.3,-2-axle,axle);
+      }
+    }
+    addPart(definition.role,part);
+  }
+  for(const [role,holes]of Object.entries(accessory.drills)){
+    const partId=[...partRoles].find(([,r])=>r===role)?.[0];if(!partId)throw new Error('No existe el tablero de montaje: '+role);
+    let part=result.parts.find(e=>e.id===partId).part;for(const hole of holes)part=commands.addFeature(part,'hole',hole);result=projects.updatePart(result,partId,part);
+  }
+  for(const instance of accessory.placements){const partId=[...partRoles].find(([,r])=>r===instance.role)?.[0];place(partId,instance.pos,instance.rot,instance.id);}
   result=projects.parseProject(JSON.stringify(result));
-  result.furnitureAssemblies=[{version:1,id:'furniture1',name:result.name,spec:s,placement:[0,0,0],parts:result.parts.map(e=>({role:partRoles.get(e.id),partId:e.id,signature:partFurnitureSignature(e.part)})),instances:result.instances.map(i=>({role:instanceRoles.get(i.id),id:i.id,partId:i.partId,signature:instanceFurnitureSignature(i)}))}];
+  result.furnitureAssemblies=[{version:1,id:'furniture1',name:result.name,spec,placement:[0,0,0],parts:result.parts.map(e=>({role:partRoles.get(e.id),partId:e.id,signature:partFurnitureSignature(e.part)})),instances:result.instances.map(i=>({role:instanceRoles.get(i.id),id:i.id,partId:i.partId,signature:instanceFurnitureSignature(i)}))}];
   result.counters.furniture=1;
   return projects.parseProject(JSON.stringify(result));
 }
