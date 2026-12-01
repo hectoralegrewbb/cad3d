@@ -1,3 +1,4 @@
+export {buildExplodedDrawing} from './explodedDrawing.js';
 import { buildDrawing } from './buildDrawing.js';
 import { materials } from './features3d.js';
 

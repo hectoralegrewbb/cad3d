@@ -1,3 +1,16 @@
+## 0.10.0 — 2026-12-01 — Despiece global independiente
+
+Alcance autorizado: fila, grilla y explosión de conjuntos, muebles, selección y catálogo; numeración, grupos y exportación. Base main7c790b8c3343d193af6a09add126cc320672d4e2. Nuevas APIs autocontenidas de core/kernel/drawing/IO/UI y escena de presentación; se preservan las firmas existentes.
+
+- Consulta aislada de geometría: piezas completas, cuerpos B-Rep independientes, miembros de operaciones frame sin operaciones adicionales y mallas completas. Las compras conservan su unidad de componente. Catálogo explícito una unidad por definición, sin mezclar cantidades del conjunto.
+- Extracción pública buildFrameMembers conserva los planos de inglete del marco original; buildFrame reutiliza el mismo constructor. Los casos legacy se verifican en la regresión completa.
+- Fila/grilla con cajas conservadoras y separación configurable; explosión automática ajustable por eje/sentido/desplazamiento. Grupos de una vista con movimiento en bloque o individual, orden y ocultamiento. Un representante no altera cantidades.
+- Previsualización Three.js propia con geometría compartida, cámara, selección y globos. No modifica Viewer, poses, mates, fabricación ni simulación. Cierre libera controles, observer, buffers y contexto. SVG disponible si el segundo contexto WebGL falla o supera su presupuesto.
+- Hasta20 vistas guardadas con cámara/hoja/ajustes, historial y autoguardado existentes. Fingerprint de origen detecta cambios; recalcular descarta grupos/ajustes antiguos para no reasignar índices de cuerpos.
+- Láminas vectoriales de presentación con BOM y advertencias paginadas; SVG en ZIP por hojas, imprimir/PDF y CSV protegido. Se indican exclusiones y límites de aristas.
+- Límites:1000 componentes por vista,256 miembros por operación separada,2 millones de vértices/triángulos de fuente,2 millones de triángulos visibles en3D y presupuestos de aristas. No son promesa de rendimiento. Roscas/helicoides pueden simplificarse para presentación.
+- Pendiente: QA real GPU/móvil a320/768/1024+, PDF en dispositivos, secuencias cinemáticas de desmontaje, eliminación de ocultas en lámina, colocación automática de globos sin solapes y jerarquías anidadas generales. Un sólido fusionado sin componentes originales no se revierte automáticamente; STEP/STL sin jerarquía no reconstruye su BOM original. Explosión y grupos pueden necesitar ajuste manual. Las láminas no son planos de fabricación ni CAM.
+
 ## 0.9.0 — 2026-12-01 — Cajones y complementos de muebles
 
 Alcance aprobado: complementos paramétricos en muebles de tableros y mixtos; integración con recetas y fabricación. Base main 05031f291cf6c4e362961e26e37c5c5f43ecaa66. Se conservan firmas existentes; kernel, aire, movimiento, persistencia y servidor sin modificaciones.

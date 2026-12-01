@@ -1,3 +1,4 @@
+import {explodedGeometry} from './explodedGeometry.js';
 import {describeEntity,exactSection} from './inspection.js';
 import { weldAssembly } from './assemblyWeld.js';
 import { buildPart, hasMeshFeature, withDraftThreads, withoutSimplify } from './partBuilder.js';
@@ -124,6 +125,7 @@ export function createKernelService(rep) {
   }
 
   const methods = {
+    explodedSource({project,settings}) { return explodedGeometry(rep,project,settings); },
     weldAssembly({ project, ids }) {
       const built = buildAssembly(rep, project, { checkInterference: false });
       try { return weldAssembly(rep, built, ids); }

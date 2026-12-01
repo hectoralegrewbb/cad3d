@@ -1,3 +1,17 @@
+## APIs adicionales0.10.0
+
+| Archivo | Exporta | Consume / consumidores |
+|---|---|---|
+| core/explodedView.js | normalizeExplodedSettings, layoutExploded, explodedSourceSignature, save/deleteExplodedView, rebaseExplodedSettings, validateExplodedViews, explodedWorldPoint | Datos planos; UI/app, validación, dibujo y kernel |
+| kernel/explodedGeometry.js | explodedGeometry | buildPart/buildFrameMembers, parseProject, APIs de mallas; kernelService.explodedSource |
+| kernel/partBuilder.js | buildFrameMembers adicional | frameSpec; generador frame existente y consulta de despiece |
+| viewer/explodedPreview.js | createExplodedPreview, build/disposePresentationObjects | Three.js/OrbitControls; app mediante hooks, pruebas sin GPU |
+| drawing/explodedDrawing.js | buildExplodedDrawing (reexportado por assemblyDrawing) | Datos del origen y layout; UI |
+| io/explodedReport.js | explodedCsv, explodedSvgPages, explodedPrintHtml | APIs públicas de dibujo; UI/app |
+| ui/explodedViewPanel.js | openExplodedViewPanel | APIs anteriores por imports/hooks; app |
+
+La escena nueva es independiente del Viewer del montaje, evitando modificar su cámara, selección, geometría, poses y simulación. El coordinador guarda sólo metadatos por scheduleJournal/scheduleSave, sin reconstruir el conjunto por guardar una vista.
+
 ## APIs adicionales 0.9.0
 
 | Archivo | API pública | Consume / consumidores |

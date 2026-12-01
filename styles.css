@@ -298,3 +298,26 @@ button:focus-visible,summary:focus-visible,[tabindex]:focus-visible { outline:2p
 .furniture-accessory-fields input,.furniture-accessory-fields select { max-width:100%;width:100%;min-width:0;box-sizing:border-box; }
 .furniture-accessory-fields .check input { width:auto; }
 .furniture-accessory-fields>.muted { grid-column:1/-1; }
+
+/* Despiece: escena y ajustes independientes del montaje. */
+.exploded-modal { width:min(84rem,96vw);max-width:96vw;max-height:94dvh;overflow:auto; }
+.exploded-controls { display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,15rem),1fr));gap:.5rem;min-width:0; }
+.exploded-controls .field,.exploded-list .field { min-width:0; }
+.exploded-controls input,.exploded-controls select,.exploded-list input,.exploded-list select { max-width:100%;min-width:0;box-sizing:border-box; }
+.exploded-content { display:grid;grid-template-columns:minmax(0,1fr);gap:.75rem;margin-block:.75rem; }
+.exploded-scene { position:relative;width:100%;height:clamp(16rem,48dvh,38rem);overflow:hidden;border:1px solid var(--line);border-radius:.5rem; }
+.exploded-scene canvas { display:block;width:100%;height:100%;touch-action:none; }
+.exploded-labels { position:absolute;inset:0;pointer-events:none;overflow:hidden; }
+.exploded-labels span { position:absolute;transform:translate(-50%,-120%);background:var(--panel,#202b3a);color:var(--text,#fff);border:1px solid var(--accent);border-radius:1rem;padding:.1rem .35rem;font-size:.75rem; }
+.exploded-content img { display:block;width:100%;height:auto;max-height:60dvh;object-fit:contain; }
+.exploded-list { min-width:0;max-height:65dvh;overflow:auto;padding:.5rem;border:1px solid var(--line); }
+.exploded-list details { padding:.35rem;border-bottom:1px solid var(--line); }
+.exploded-list summary { cursor:pointer;overflow-wrap:anywhere;padding:.3rem; }
+.exploded-list .check { display:flex;overflow-wrap:anywhere; }
+.exploded-modal p { overflow-wrap:anywhere; }
+.exploded-modal button:focus-visible,.exploded-list summary:focus-visible { outline:2px solid var(--accent);outline-offset:2px; }
+.exploded-modal button:hover:not(:disabled),.exploded-list summary:hover { filter:brightness(1.12); }
+.exploded-modal button:active,.exploded-list summary:active { filter:brightness(.9); }
+.exploded-modal button:disabled { opacity:.5; }
+@media(min-width:1024px) { .exploded-content { grid-template-columns:minmax(0,1fr) minmax(16rem,24rem); } }
+@media(max-width:767px) { .exploded-modal { padding:.75rem; }.exploded-modal input,.exploded-modal select,.exploded-modal button,.exploded-list summary { min-height:2.75rem;font-size:1rem; } }
