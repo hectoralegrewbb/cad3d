@@ -1,3 +1,7 @@
+## Entrega 0.8.0 — continuación aplicada
+
+Muebles nuevos con receta asociativa editable, roles estables, ubicación y regeneración protegida. Tableros con tornillos declarados y taladros reales; mixtos con encuentros metálicos y suma de cordón declarada. Exportación de manifiesto y actualización de insumos en herramienta global. Muebles previos siguen independientes. Herrajes completos, resistencia, nesting real, inventario de retazos y CAM permanecen fuera de esta entrega.
+
 # Muebles y fabricación global — análisis y propuesta
 
 Fecha: 2026-12-01. Base revisada: main `b99ed304a49ede5e1dd9a93c6777e915ac0cfc04` (gestos táctiles, posterior a 0.6.1). Alcance confirmado: tableros y estructuras metálicas desde el inicio; herramienta global para metal, plásticos, polietileno APM y madera.

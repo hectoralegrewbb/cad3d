@@ -1,3 +1,15 @@
+## Datos y fronteras 0.8.0
+
+Sin cambios en auth, servidor, fetch ni servicios externos. Se reutiliza persistencia existente.
+
+| Dato nuevo | Dónde se guarda | Quién lo lee | Vida / eliminación |
+|---|---|---|---|
+| furnitureAssemblies: receta, colocación, roles y firmas de geometría | Proyecto JSON/.proj3d, autoguardado y revisiones existentes | Validador, generador, UI/app y manifiesto | Hasta desvincular, eliminar/reemplazar documento; revisiones hasta rotación/borrado existente |
+| Insumos con auto/id | manufacturing.extras existente al guardar configuración | Validador y panel de fabricación | Recalculados al abrir; configuración hasta reemplazo/borrado; precio por SKU |
+| Manifiesto de uniones/taladros | Memoria y JSON descargado a pedido | Usuario y herramientas de taller | Memoria hasta cerrar; descarga hasta borrado del usuario |
+
+Se validan límites, tipos, dimensiones, IDs, roles, propiedad exclusiva y tamaños de firmas. Recetas con piezas ausentes/editadas pueden abrirse para recuperar el archivo: se bloquea su regeneración y se advierte en fabricación. Inputs de UI se normalizan de nuevo en core. Texto mediante textContent y exportación CSV con neutralización existente. No se registran datos del proyecto en logs.
+
 # Seguridad y ciclo de vida de datos
 
 ## Estado de preparación del aire — 2026-11-16

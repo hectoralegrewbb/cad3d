@@ -1,3 +1,4 @@
+import { validateFurnitureState } from './furnitureState.js';
 import { MAX_PROJECT_PARTS } from './projectLimits.js';
 import { validateManufacturing } from './manufacturing.js';
 import { particleConfig } from './particleConfig.js';
@@ -87,11 +88,13 @@ export function validateProject(data) {
   });
   if (!ids.has(data.activePartId)) fail('pieza activa inexistente');
   if(data.assembly?.drawing?.views)data.assembly.drawing.views.forEach(v=>{if(!id(v.id))fail('ID de vista de conjunto');});
+  validateFurnitureState(data);
   if(data.manufacturing!==undefined)validateManufacturing(data.manufacturing);
   if(data.simulation!==undefined)particleConfig(data.simulation);
   if(data.mates&&!Array.isArray(data.mates))fail('relaciones de conjunto');
   const result={ ...data, parts, counters: { ...(data.counters ?? {}) } };
   for(const p of parts){const m=p.id.match(/^p(\d+)$/);if(m)result.counters.part=Math.max(Number(result.counters.part)||0,Number(m[1]));}
   for(const i of data.instances){const m=i.id.match(/^i(\d+)$/);if(m)result.counters.instance=Math.max(Number(result.counters.instance)||0,Number(m[1]));}
+  for(const r of data.furnitureAssemblies??[]){const m=r.id.match(/^furniture(\d+)$/);if(m)result.counters.furniture=Math.max(Number(result.counters.furniture)||0,Number(m[1]));}
   return solveAssemblyMates(result);
 }

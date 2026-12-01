@@ -1,0 +1,37 @@
+import assert from 'node:assert/strict';
+import {furnitureProject,appendFurniture,regenerateFurniture,relocateFurniture,detachFurniture} from '../src/core/furniture.js';
+import {furnitureStatus} from '../src/core/furnitureState.js';
+import {furnitureManifest} from '../src/core/furnitureJoinery.js';
+import {manufacturingTakeoff} from '../src/core/manufacturingTakeoff.js';
+import {commands} from '../src/core/commands.js';
+import {createPart} from '../src/core/partModel.js';
+import * as projects from '../src/core/projectModel.js';
+import {DocumentStore} from '../src/core/documentStore.js';
+import {loadKernel} from '../src/kernel/occNode.js';
+import {createKernelService} from '../src/kernel/kernelService.js';
+const spec={width:1000,height:1500,depth:400,shelves:2},base=projects.createProject(createPart('Pieza ajena')),project=appendFurniture(base,furnitureProject(spec),[2500,100,0]);
+const original=JSON.stringify(project),recipe=project.furnitureAssemblies[0],roles=new Map(recipe.instances.map(b=>[b.role,b.id]));assert.equal(furnitureStatus(project,recipe).editable,true);
+const updated=regenerateFurniture(project,recipe.id,{...recipe.spec,width:1400,shelves:4});assert.equal(JSON.stringify(project),original);assert.deepEqual(updated.parts[0].part,project.parts[0].part);assert.equal(updated.furnitureAssemblies[0].spec.width,1400);
+for(const role of ['left','right','top','bottom','back','shelf-1','shelf-2'])assert.equal(updated.furnitureAssemblies[0].instances.find(b=>b.role===role).id,roles.get(role),'preserve '+role);
+assert.equal(furnitureStatus(updated,updated.furnitureAssemblies[0]).editable,true);assert.equal(projects.parseProject(JSON.stringify(updated)).furnitureAssemblies[0].spec.shelves,4);
+const moved=relocateFurniture(updated,recipe.id,[4000,-100,30]);assert.equal(furnitureStatus(moved,moved.furnitureAssemblies[0]).editable,true);const resized=regenerateFurniture(moved,recipe.id,{...recipe.spec,width:1100});assert.deepEqual(resized.furnitureAssemblies[0].placement,[4000,-100,30]);
+const store=new DocumentStore(project);store.apply(()=>updated);store.undo();assert.deepEqual(store.state,project);store.redo();assert.deepEqual(store.state,updated);
+const detached=detachFurniture(project,recipe.id);assert.equal(detached.parts,project.parts);assert.equal(detached.instances,project.instances);assert.equal(detached.furnitureAssemblies.length,0);
+const side=recipe.parts.find(b=>b.role==='Laterales');let edited=projects.updatePart(project,side.partId,commands.updateFeature(project.parts.find(p=>p.id===side.partId).part,'extrude1',{depth:19}));assert.throws(()=>regenerateFurniture(edited,recipe.id,spec),/editada individualmente/);assert.doesNotThrow(()=>projects.parseProject(JSON.stringify(edited)));
+const external=projects.addInstance(project,side.partId,[0,0,0]);assert.throws(()=>regenerateFurniture(external,recipe.id,spec),/fuera/);
+const target=recipe.instances[0].id;assert.throws(()=>regenerateFurniture(projects.updateInstance(project,target,{fixed:true}),recipe.id,spec),/fijada/);assert.throws(()=>regenerateFurniture({...project,mates:[{a:target,b:recipe.instances[1].id}]},recipe.id,spec),/relaciones/);assert.throws(()=>regenerateFurniture({...project,actions:[{targets:[target]}]},recipe.id,spec),/movimiento/);
+const missing=projects.removeInstance(project,target);assert.throws(()=>regenerateFurniture(missing,recipe.id,spec),/Falta/);projects.parseProject(JSON.stringify(missing));
+let mixed=furnitureProject({kind:'mixed',width:1400,height:900,depth:700,shelves:0});const mid=mixed.furnitureAssemblies[0].id;mixed=regenerateFurniture(mixed,mid,{...mixed.furnitureAssemblies[0].spec,shelves:2});assert.equal(mixed.parts.length,3);mixed=regenerateFurniture(mixed,mid,{...mixed.furnitureAssemblies[0].spec,shelves:0});assert.equal(mixed.parts.length,2);assert.equal(furnitureStatus(mixed,mixed.furnitureAssemblies[0]).editable,true);
+const screws={mode:'screws',perEdge:2,inset:40,diameter:4,length:30,clearance:4.5,pilot:3,pilotDepth:15},drilled=furnitureProject({...spec,joinery:screws}),plain=furnitureProject(spec);const manifest=furnitureManifest(drilled,drilled.furnitureAssemblies[0]);assert.equal(manifest.extras[0].quantity,16);assert.equal(manifest.drills.Laterales.length,8);assert.equal(manifest.drills.Horizontales.length,4);assert.ok(manifest.joints.every(j=>j.instanceA&&j.instanceB));
+const rep=await loadKernel(),service=createKernelService(rep);
+for(const role of ['Laterales','Horizontales']){
+ const d=drilled.parts.find(e=>drilled.furnitureAssemblies[0].parts.find(b=>b.role===role).partId===e.id),p=plain.parts.find(e=>plain.furnitureAssemblies[0].parts.find(b=>b.role===role).partId===e.id);
+ const vd=service.handle('manufacturingPart',{part:d.part}).volume,vp=service.handle('manufacturingPart',{part:p.part}).volume;
+ const removed=role==='Laterales'?8*Math.PI*(4.5/2)**2*18:4*Math.PI*(3/2)**2*15;assert.ok(Math.abs(vp-vd-removed)<.01,`${role}: actual removal ${vp-vd}, expected ${removed}`);
+}
+const assembly=service.handle('buildAssembly',{project:drilled,withItems:false});assert.equal(assembly.errors.length,0);assert.equal(assembly.interferences.length,0);service.handle('disposeAssembly');
+const readings=Object.fromEntries(drilled.parts.map(p=>[p.id,service.handle('manufacturingPart',{part:p.part})]));const takeoff=manufacturingTakeoff(drilled,readings);assert.equal(takeoff.config.extras[0].quantity,16);
+const weld=furnitureProject({kind:'mixed',shelves:2,joinery:{mode:'weld',weldPerJoint:120}}),wm=furnitureManifest(weld,weld.furnitureAssemblies[0]);assert.equal(wm.joints.length,24);assert.equal(wm.extras[0].quantity,2.88);assert.ok(wm.joints.every(j=>j.instanceA&&j.instanceB&&j.memberA>4&&j.memberB<=4));
+assert.throws(()=>furnitureProject({...spec,joinery:{...screws,length:100}}),/unión no cabe/);assert.throws(()=>projects.parseProject(JSON.stringify({...project,furnitureAssemblies:[{...recipe,parts:[{...recipe.parts[0],signature:3}]}]})),/referencia|Referencia/);
+assert.throws(()=>projects.parseProject(JSON.stringify({...project,furnitureAssemblies:[{...recipe,spec:null}]})),/Receta/);
+console.log('furnitureRegeneration: role-stable IDs, atomic history, preservation guards, 0↔2 shelves, native coaxial drill volumes, hardware/weld takeoff and recipe persistence OK');

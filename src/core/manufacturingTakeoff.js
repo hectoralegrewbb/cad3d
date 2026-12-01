@@ -1,3 +1,4 @@
+import { furnitureManifest } from './furnitureJoinery.js';
 import { evaluateParams } from './expression.js';
 import { frameSpec } from '../kernel/frameGeometry.js';
 // Lecturas B-Rep locales recibidas por API. No calcula medidas desde cajas de instancias giradas.
@@ -29,5 +30,6 @@ export function manufacturingTakeoff(project, readings, materialTable = {}) {
         {id:entry.id,partId:entry.id,name:part.meta.name,quantity:qty,length,width,thickness,netVolume:measure.volume,notes:rectangular?'Bruto rectangular obtenido del B-Rep local. Definí veta, cantos y mecanizados.':'Caja envolvente conservadora: requiere revisar orientación/bruto. No es nesting del contorno ni despiece automático de varios cuerpos.'});
     }
   }
-  return {config:{version:1,currency:'ARS',minRemnant:100,stocks,items,extras:[]},excluded,scope:useAssembly?'Instancias del conjunto; catálogo sin colocar excluido':'Catálogo completo: una unidad de cada definición'};
+  const manifests=(project.furnitureAssemblies??[]).map(r=>furnitureManifest(project,r));
+  return {config:{version:1,currency:'ARS',minRemnant:100,stocks,items,extras:manifests.flatMap(m=>m.extras)},excluded,warnings:manifests.flatMap(m=>m.warnings),scope:useAssembly?'Instancias del conjunto; catálogo sin colocar excluido':'Catálogo completo: una unidad de cada definición'};
 }

@@ -1,3 +1,9 @@
+## Muebles asociativos 0.8.0
+
+La receta `furnitureAssemblies` opcional se agrega al formato de proyecto 1. Vincula definiciones e instancias por rol semántico, no por índice: agregar estantes no cambia la identidad de tapa/fondo. Cada vínculo conserva firma del estado generado. Regenerar verifica propiedad exclusiva, firmas, fijaciones, relaciones y acciones antes de construir el resultado completo, validar y sustituir el documento. Nombres/colores y planos manuales se conservan; sus cotas requieren revisión. Desvincular sólo quita la receta.
+
+Las uniones generan comandos hole existentes y manifiesto independiente. El kernel no conoce recetas. El cálculo global reextrae cantidades de uniones en cada apertura, preserva precios por identificador de insumo y descarta automáticos obsoletos. Advertencias impiden presentar un total como completo. Esto no introduce solver de muebles general, resistencia ni CAM.
+
 # Arquitectura — ElCad 3D 0.2
 
 Se mantiene JavaScript ES modules sin build, Three.js y replicad/OpenCascade vendorizados. Node 18+ sirve los archivos y ejecuta pruebas. No se requieren paquetes npm para ejecutar el producto.
