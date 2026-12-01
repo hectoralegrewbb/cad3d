@@ -1,3 +1,15 @@
+# Verificación vigente — 0.7.0 (2026-12-01)
+
+Base main b99ed304a49ede5e1dd9a93c6777e915ac0cfc04, Node 24.22.3. **74/74 archivos de prueba aprobados** en la suite completa. Los casos finales adicionales de saneo de bloques, conservación del documento activo durante la medición y protección de informes se ejecutaron después y también aprobaron. Sintaxis/importaciones locales comprobadas en 168 módulos; diff limpio.
+
+Muebles de tableros y mixtos 2400×2200×600 mm: recuadros exteriores correctos y cero interferencias B-Rep en los casos probados. Modelos previos conservados al agregar; cantidades por instancia; guardado/lectura de configuración; catálogo hasta 64 definiciones y rechazo de la 65. Una pieza grande que no entra en la placa de ejemplo se rechaza, sin dividirla automáticamente.
+
+Cálculo: conservación de material en barras/placas/bloques, ancho de sierra, saneo, 15 lotes variados sin solapes, veto de giro por veta, desconocidos como null, bloque por pieza y cotización parcial. Pruebas UI de extracción/exclusiones, CSV/ZIP, datos guardados, resultado obsoleto y errores recuperables. Los croquis y el CSV neutralizan texto no confiable. Las pruebas existentes de tacto, aire, movimientos y CAD pasan.
+
+La prueba estructural verifica interferencias geométricas, no resistencia, estabilidad ni cargas admisibles. Los formatos comerciales son entradas del usuario y ejemplos iniciales. La distribución es heurística de brutos rectangulares y no tiene óptimo garantizado ni nesting de contornos/CNC. Las pruebas UI usan DOM simulado; QA visual responsive/GPU, dispositivo y taller quedan pendientes. No se publica un benchmark de 64 piezas complejas ni se certifican propiedades del APM por denominación genérica.
+
+---
+
 # Verificación vigente — 0.6.1 (2026-11-19)
 
 Base main `05be8e134d1326d2291397a89c38b610f8450b13`. Node 24.22.3. **70/70 archivos de prueba aprobados** en la suite completa. Casos finales específicos adicionales de undo/redo de renombrado/desagrupado también aprobados. Sintaxis/importaciones comprobadas en 160 módulos; diff sin errores.

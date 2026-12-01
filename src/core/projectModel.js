@@ -1,8 +1,9 @@
+import { MAX_PROJECT_PARTS } from './projectLimits.js';
 import { parseJson, validatePart, validateProject } from './validation.js';
 import { createPart } from './partModel.js';
 
-// Proyecto = varias piezas (máx. 8; se piensa para 5–6) + instancias colocadas en el ensamble.
-export const MAX_PARTS = 8;
+// Proyecto = varias piezas (hasta 64 definiciones; las instancias reutilizan la geometría) + instancias colocadas en el ensamble.
+export const MAX_PARTS = MAX_PROJECT_PARTS;
 export const partColors = ['#9fb4cc', '#d6a35c', '#7fb88a', '#c47f9b', '#8f8fd1', '#c9c36a', '#d98a6a', '#6fb7c4'];
 
 export const createProject = (part = createPart('Pieza 1')) => ({

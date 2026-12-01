@@ -1,0 +1,21 @@
+import assert from 'node:assert/strict';
+import {openManufacturingPanel} from '../src/ui/manufacturingPanel.js';
+import {openFurniturePanel} from '../src/ui/furniturePanel.js';
+import {furnitureProject} from '../src/core/furniture.js';
+import {planManufacturing} from '../src/core/manufacturing.js';
+import {TestElement,testDocument,flush} from './domHarness.mjs';
+globalThis.document=testDocument();document.body=new TestElement('body');TestElement.prototype.remove=function(){if(this.parentElement)this.parentElement.children=this.parentElement.children.filter(n=>n!==this);};TestElement.prototype.prepend=function(...nodes){this.children.unshift(...nodes);};
+const config={version:1,currency:'ARS',minRemnant:100,stocks:[{id:'s',key:'s',name:'APM declarado',kind:'sheet',length:1000,width:500,thickness:10,area:0,kerf:3,trim:5,density:null,unitPrice:null}],items:[{id:'p1',name:'Guía',partId:'p1',stockId:'s',quantity:2,length:200,width:100,thickness:10,netVolume:190000,edgeLength:0,rotate:false}],extras:[]};
+let valid=true,saved=null,files=[],bundles=[],planned=0;
+const hooks={valid:()=>valid,saved:()=>null,collect:async()=>({config:structuredClone(config),excluded:[{id:'bad',name:'STL abierto',quantity:1,reason:'Sin sólido B-Rep'}],scope:'Conjunto'}),plan:async c=>{planned++;return planManufacturing(c);},save:c=>{saved=c;},file:(...args)=>files.push(args),bundle:f=>bundles.push(f)};
+const find=text=>{const b=document.body.querySelectorAll('button').find(n=>n.textContent===text);assert.ok(b,text);return b;};
+const panel=await openManufacturingPanel(hooks);assert.match(document.body.textContent,/1 excluidos/);assert.equal(find('Exportar informe CSV').disabled,true);
+find('Calcular materiales y cortes').click();await flush();assert.equal(planned,1);assert.equal(find('Exportar informe CSV').disabled,false);assert.match(document.body.textContent,/Resultado parcial/);assert.match(document.body.textContent,/precios faltantes/i);
+find('Exportar informe CSV').click();await flush();assert.equal(files.length,1);assert.match(files[0][1],/STL abierto/);
+find('Exportar plan ZIP').click();await flush();assert.equal(bundles.length,1);assert.ok(bundles[0].some(f=>f.name.endsWith('.svg')));assert.ok(bundles[0].some(f=>f.name==='informe.json'));
+find('Guardar configuración en el proyecto').click();await flush();assert.equal(saved.stocks[0].density,null);assert.deepEqual(saved.items[0].quantity,2);
+const density=document.body.querySelectorAll('input').find(n=>n.parentElement?.parentElement?.textContent.includes('Densidad g/cm³'));if(density){density.value='1';density.dispatchEvent(new Event('change'));assert.equal(find('Exportar informe CSV').disabled,true,'editing invalidates old report');}
+valid=false;find('Calcular materiales y cortes').click();await flush();assert.match(document.body.textContent,/proyecto cambió/);panel.close();assert.equal(document.body.children.length,0);
+const failed=await openManufacturingPanel({...hooks,valid:()=>true,collect:async()=>{throw new Error('Sin lectura');}});assert.equal(find('+ Material / pieza manual').disabled,true);failed.close();
+let added=null;const f=openFurniturePanel({add:async(spec,alive)=>{assert.ok(alive());added=furnitureProject(spec);}});find('Agregar mueble al conjunto').click();await flush();assert.ok(added.instances.length>3);assert.equal(document.body.children.length,0);f.close();
+console.log('manufacturingPanel: extraction, partial exclusions, CSV/ZIP, unknown density, config save, stale result protection, load errors and furniture UI OK (no layout)');
