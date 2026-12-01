@@ -1,3 +1,16 @@
+## Cajones y herrajes — 0.9.0
+
+1. Abrí **Muebles**, elegí uno de los muebles con receta o creá uno nuevo. Seis grupos dentro de **Cajones y complementos** permiten editar cada familia.
+2. **Cajones y correderas:** seleccioná cantidad y hueco, numerado desde1 abajo. Los cajones se distribuyen dentro de ese hueco. Ajustá altura de lateral, espesores, fondo, profundidad y holguras. La fachada queda en contacto con la caja. El retiro del riel se mide desde el frente del cajón.
+3. **Puertas y bisagras:** una/dos hojas en un hueco diferente al de cajones. Configurá cazoleta, profundidad, centros y patrones según ficha del proveedor. Las cazoletas se mecanizan desde la cara posterior de puerta.
+4. **Manijas:** distancia entre tornillos, sección, proyección y fijaciones. **Patas y ruedas:** cuatro apoyos; la altura indicada del mueble incluye su altura. En mixtos se colocan bajo los postes; sus placas pueden sobresalir.
+5. **Escuadras:** cuatro por estante interior, con tamaño y retiro. **Patrones de fijación:** controla los taladros de rieles/placas/escuadras; los de manija y cazoleta pertenecen a su familia. Cargar una referencia permite distinguir compras. Los valores iniciales son ejemplos editables, no una ficha de fabricante.
+6. Pulsá **Actualizar mueble** o **Agregar mueble al conjunto**. Se rechazan medidas incompatibles sin aplicar partes del cambio. Deshacer/rehacer actúa sobre el conjunto completo.
+7. En **Materiales y cortes**, los tableros generan brutos; rieles, bisagras, manijas, apoyos y tornillos aparecen como compras. Las correderas se compran en pares completos. Ajustá precios y agregá los insumos faltantes del ensamble de caja/fondo/fachada y del montaje en metal. Estos faltantes generan advertencias y resultado parcial.
+8. **Exportar uniones y taladros JSON** incluye operaciones locales, compras, referencias de instancias y espacio conservador de apertura. También lista los agujeros efectivamente guardados por pieza/instancia, con sus parámetros locales. No es CNC ni una animación de apertura. El lote DXF láser excluye componentes comprados con motivo explícito.
+
+Editar piezas o posiciones individualmente bloquea la regeneración protegida. Desvincular conserva geometría y clasificación de compra. Revisá resistencia, carga de ruedas/bisagras, fijaciones y dimensiones con el proveedor antes de fabricar. No se perfora automáticamente la estructura metálica.
+
 ## Muebles editables y uniones — 0.8.0
 
 1. Abrí **Muebles** y creá un mueble de tableros o mixto. Los muebles de versiones anteriores permanecen como piezas independientes.

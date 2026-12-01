@@ -1,6 +1,7 @@
-// Estado declarativo del mueble. Sin kernel/UI ni dependencias del proyecto.
+import {normalizeFurnitureAccessories, furnitureAccessoryPlan} from './furnitureAccessories.js';
+// Estado declarativo del mueble. No construye B-Rep ni depende de UI/proyecto.
 const id = v => typeof v === 'string' && /^[\w:.-]{1,128}$/.test(v);
-export const partFurnitureSignature = part => JSON.stringify({material:part.meta.material??'',units:part.meta.units??'mm',params:part.params,features:part.features.map(({name,...f})=>f)});
+export const partFurnitureSignature = part => JSON.stringify({material:part.meta.material??'',purchased:part.meta.purchased,units:part.meta.units??'mm',params:part.params,features:part.features.map(({name,...f})=>f)});
 export const instanceFurnitureSignature = i => JSON.stringify({partId:i.partId,pos:i.pos,rot:i.rot});
 export function normalizeFurnitureSpec(input={}) {
   if(!input||typeof input!=='object'||Array.isArray(input))throw new Error('Medidas de mueble inválidas');
@@ -20,7 +21,7 @@ export function normalizeFurnitureSpec(input={}) {
     if(j.inset<j.clearance||2*j.inset>=d||j.clearance<j.diameter||j.pilot<=0||j.pilot>j.diameter||j.pilot>=spec.thickness||j.clearance>=spec.thickness||j.pilotDepth>=l/2||j.length<=spec.thickness||j.length-spec.thickness>j.pilotDepth)throw new Error('La unión no cabe: revisá espesor, separación de bordes, diámetros y penetración del tornillo');
     if((d-2*j.inset)/(j.perEdge-1)<=j.clearance*2)throw new Error('Las fijaciones quedan demasiado próximas');
   }
-  spec.joinery=Object.fromEntries(['mode','perEdge','inset','diameter','length','clearance','pilot','pilotDepth','weldPerJoint'].map(k=>[k,j[k]]));return spec;
+  spec.joinery=Object.fromEntries(['mode','perEdge','inset','diameter','length','clearance','pilot','pilotDepth','weldPerJoint'].map(k=>[k,j[k]]));spec.accessories=normalizeFurnitureAccessories(source.accessories);if(spec.accessories.drawers.count||spec.accessories.doors.count||spec.accessories.supports.mode!=='none'||spec.accessories.brackets.enabled)furnitureAccessoryPlan(spec);return spec;
 }
 export function furnitureStatus(project, recipe) {
   const reasons=[],partIds=new Set(recipe.parts.map(p=>p.partId)),instanceIds=new Set(recipe.instances.map(i=>i.id));
@@ -37,7 +38,7 @@ export function validateFurnitureState(project) {
   if(!Array.isArray(project.furnitureAssemblies)||project.furnitureAssemblies.length>64)throw new Error('Lista de muebles inválida');
   const ids=new Set(),ownedParts=new Set(),ownedInstances=new Set();
   for(const r of project.furnitureAssemblies){
-    if(!r||!r.spec||typeof r.spec!=='object'||Array.isArray(r.spec)||r.version!==1||!id(r.id)||ids.has(r.id)||typeof r.name!=='string'||!r.name.trim()||r.name.length>160||!Array.isArray(r.parts)||r.parts.length>8||!r.parts.length||!Array.isArray(r.instances)||r.instances.length>100||!r.instances.length||!Array.isArray(r.placement)||r.placement.length!==3||r.placement.some(v=>!Number.isFinite(v)||Math.abs(v)>1e9))throw new Error('Receta de mueble inválida');
+    if(!r||!r.spec||typeof r.spec!=='object'||Array.isArray(r.spec)||r.version!==1||!id(r.id)||ids.has(r.id)||typeof r.name!=='string'||!r.name.trim()||r.name.length>160||!Array.isArray(r.parts)||r.parts.length>64||!r.parts.length||!Array.isArray(r.instances)||r.instances.length>256||!r.instances.length||!Array.isArray(r.placement)||r.placement.length!==3||r.placement.some(v=>!Number.isFinite(v)||Math.abs(v)>1e9))throw new Error('Receta de mueble inválida');
     ids.add(r.id);normalizeFurnitureSpec(r.spec);
     const roles=new Set();for(const b of r.parts){if(!id(b.role)||!id(b.partId)||roles.has(b.role)||ownedParts.has(b.partId)||typeof b.signature!=='string'||b.signature.length>2e6)throw new Error('Referencia de pieza de mueble inválida');roles.add(b.role);ownedParts.add(b.partId);}
     const instanceRoles=new Set();for(const b of r.instances){if(!id(b.role)||!id(b.id)||instanceRoles.has(b.role)||ownedInstances.has(b.id)||!r.parts.some(p=>p.partId===b.partId)||typeof b.signature!=='string'||b.signature.length>2000)throw new Error('Referencia de instancia de mueble inválida');instanceRoles.add(b.role);ownedInstances.add(b.id);}

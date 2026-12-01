@@ -1,3 +1,4 @@
+import {purchasedFurnitureItems} from './furnitureAccessories.js';
 import { furnitureManifest } from './furnitureJoinery.js';
 import { evaluateParams } from './expression.js';
 import { frameSpec } from '../kernel/frameGeometry.js';
@@ -8,6 +9,7 @@ export function manufacturingTakeoff(project, readings, materialTable = {}) {
   const stocks=[],items=[],excluded=[];
   const add=(key,stock,item)=>{let known=stocks.find(s=>s.key===key);if(!known){known={id:`stock${stocks.length+1}`,key,kerf:3,trim:5,density:null,unitPrice:null,...stock};stocks.push(known);}items.push({...item,minimum:{length:item.length,width:item.width,thickness:item.thickness},stockId:known.id,edgeLength:0,rotate:false});};
   for(const entry of project.parts){
+    if(entry.part.meta.purchased)continue;
     const qty=useAssembly?(counts.get(entry.id)??0):1;if(!qty)continue;
     const measure=Object.hasOwn(readings,entry.id)?readings[entry.id]:null,part=entry.part,material=materialTable[part.meta.material],name=material?.label&&part.meta.material?material.label:'Material sin asignar';
     if(!measure||measure.error){excluded.push({id:entry.id,name:part.meta.name,quantity:qty,reason:measure?.error??'Sin lectura geométrica'});continue;}
@@ -31,5 +33,5 @@ export function manufacturingTakeoff(project, readings, materialTable = {}) {
     }
   }
   const manifests=(project.furnitureAssemblies??[]).map(r=>furnitureManifest(project,r));
-  return {config:{version:1,currency:'ARS',minRemnant:100,stocks,items,extras:manifests.flatMap(m=>m.extras)},excluded,warnings:manifests.flatMap(m=>m.warnings),scope:useAssembly?'Instancias del conjunto; catálogo sin colocar excluido':'Catálogo completo: una unidad de cada definición'};
+  return {config:{version:1,currency:'ARS',minRemnant:100,stocks,items,extras:[...manifests.flatMap(m=>m.extras),...purchasedFurnitureItems(project)]},excluded,warnings:manifests.flatMap(m=>m.warnings),scope:useAssembly?'Instancias del conjunto; catálogo sin colocar excluido':'Catálogo completo: una unidad de cada definición'};
 }

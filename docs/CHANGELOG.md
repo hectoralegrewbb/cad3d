@@ -1,3 +1,16 @@
+## 0.9.0 — 2026-12-01 — Cajones y complementos de muebles
+
+Alcance aprobado: complementos paramétricos en muebles de tableros y mixtos; integración con recetas y fabricación. Base main 05031f291cf6c4e362961e26e37c5c5f43ecaa66. Se conservan firmas existentes; kernel, aire, movimiento, persistencia y servidor sin modificaciones.
+
+- Cajones por hueco: laterales, testeros, fondo y fachada reales; espesor, altura, profundidad, holguras, riel y patrón configurable. Puertas de una/dos hojas en otro hueco con cazoleta ciega y fijaciones declaradas. Manijas en U y taladros pasantes.
+- Rieles, bisagras, manijas, cuatro patas/ruedas y cuatro escuadras por estante como componentes comprados con geometría de referencia. No se usan sus cajas para generar cortes de placa. Cantidades por instancia, pares enteros de correderas, referencias y tornillos declarados por dimensiones; precios existentes por identificador de compra.
+- Alto total incluye apoyos; cuerpo y mecanizados se recalculan. Los apoyos o manijas pueden sobresalir del ancho/profundidad del cuerpo.
+- Base, estantes y lateral derecho independientes cuando sus patrones difieren: los agujeros de apoyos no aparecen en tapa ni estantes. IDs por rol, actualización atómica e historial existentes; edición manual/uso externo bloquean regeneración.
+- Lote láser excluye herrajes comprados y lista el motivo; no exporta sus envolventes como piezas fabricadas.
+- Manifiesto JSON amplía operaciones locales, instancias de herrajes, compras y envolventes conservadoras de apertura. No anima ni simula cinemática de herrajes.
+- UI en seis grupos plegables, estados/errores recuperables, campos fluidos y controles táctiles existentes. Datos opcionales para archivos anteriores; validación en core y lector de proyecto/parte.
+- Pendiente: QA visual real a 320/768/1024+, Android/GPU/taller; herrajes específicos de marca, adaptación/perforación en metal, fijación de fondo/fachada y ensamble del cajón, uniones resistentes, comprobación de carga y cinemática de apertura. Los faltantes de cajones/metal se listan como advertencias y cotización parcial. No se amplía nesting/CAM ni se refactoriza deuda legacy.
+
 ## 0.8.0 — 2026-12-01 — Muebles asociativos y uniones declaradas
 
 Base main 87e5ae554fdfcbfd5c2159c80ac5f14e344f62d9. Etapa autorizada: actualizar muebles como conjunto y preparar uniones. Cambios coordinados core/UI/IO/app, sin modificar kernel, gestos, partículas ni movimiento.

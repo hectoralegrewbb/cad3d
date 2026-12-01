@@ -1,3 +1,7 @@
+## Entrega 0.9.0 — complementos
+
+Cajones paramétricos por hueco con cuerpo/fachada/fondo/laterales; puertas de una/dos hojas, cazoletas y patrones declarados; manijas, correderas, patas/ruedas y escuadras. Geometría de referencia de componentes comprados, conteo separado de material a cortar y fijaciones declaradas. Manifiesto con mecanizados locales y envolventes conservadoras. El montaje al metal y las uniones de caja/fondo/fachada del cajón se mantienen explícitamente pendientes con advertencias parciales; se cargan como insumos manuales. Sin cinemática, certificación resistente ni catálogo de fabricante.
+
 ## Entrega 0.8.0 — continuación aplicada
 
 Muebles nuevos con receta asociativa editable, roles estables, ubicación y regeneración protegida. Tableros con tornillos declarados y taladros reales; mixtos con encuentros metálicos y suma de cordón declarada. Exportación de manifiesto y actualización de insumos en herramienta global. Muebles previos siguen independientes. Herrajes completos, resistencia, nesting real, inventario de retazos y CAM permanecen fuera de esta entrega.

@@ -1,0 +1,16 @@
+import assert from 'node:assert/strict';
+import {openFurniturePanel} from '../src/ui/furniturePanel.js';
+import {furnitureProject} from '../src/core/furniture.js';
+import {TestElement,testDocument,flush} from './domHarness.mjs';
+globalThis.document=testDocument();document.body=new TestElement('body');TestElement.prototype.remove=function(){if(this.parentElement)this.parentElement.children=this.parentElement.children.filter(n=>n!==this);};
+const control=label=>{const f=document.body.querySelectorAll('div').find(n=>n.className==='field'&&n.children[0]?.textContent===label);assert.ok(f,label);return f.querySelector('input,select');};
+const change=(label,value)=>{const c=control(label);c.value=value;c.dispatchEvent(new Event('change'));};
+const button=text=>{const b=document.body.querySelectorAll('button').find(n=>n.textContent===text);assert.ok(b,text);return b;};
+let generated,attempts=0;let panel=openFurniturePanel({add:async spec=>{attempts++;generated=furnitureProject(spec);}});
+assert.ok(document.body.querySelectorAll('details').length>=6);change('Cantidad de cajones en el hueco','2');assert.ok(control('Largo de corredera'));change('Cantidad de puertas en el hueco','2');change('Apoyo inferior','legs');change('Altura total del apoyo','80');
+const editable=document.body.querySelectorAll('input').find(n=>n.parentElement?.textContent.includes('Cuatro escuadras'));editable.checked=true;editable.dispatchEvent(new Event('change'));
+change('Referencia / código del proveedor','Rail de prueba');
+button('Agregar mueble al conjunto').click();await flush();assert.equal(attempts,1);assert.equal(document.body.children.length,0);const spec=generated.furnitureAssemblies[0].spec;assert.equal(spec.accessories.drawers.count,2);assert.equal(spec.accessories.doors.count,2);assert.equal(spec.accessories.supports.height,80);assert.equal(spec.accessories.brackets.enabled,true);assert.equal(spec.accessories.drawers.reference,'Rail de prueba');
+panel=openFurniturePanel({add:async()=>{attempts++;}});change('Cantidad de cajones en el hueco','2');change('Altura de lateral','9999');assert.match(document.body.textContent,/no caben/);button('Agregar mueble al conjunto').click();await flush();assert.equal(attempts,1);assert.match(document.body.textContent,/No se aplicaron cambios parciales/);assert.equal(button('Agregar mueble al conjunto').disabled,false);change('Altura de lateral','100');button('Agregar mueble al conjunto').click();await flush();assert.equal(attempts,2);assert.equal(document.body.children.length,0);
+const recipe=generated.furnitureAssemblies[0];panel=openFurniturePanel({list:()=>[{...recipe,state:{editable:true,reasons:[]}}],update:async(id,spec)=>{assert.equal(id,recipe.id);assert.equal(spec.accessories.supports.mode,'none');}});const select=document.body.querySelectorAll('select')[0];select.value=recipe.id;select.dispatchEvent(new Event('change'));assert.equal(control('Cantidad de cajones en el hueco').value,'2');change('Apoyo inferior','none');button('Actualizar mueble').click();await flush();assert.equal(document.body.children.length,0);
+console.log('furnitureAccessoriesPanel: grouped editing, all accessory settings, invalid fit recovery, no partial apply and saved recipe reloading OK (DOM only)');

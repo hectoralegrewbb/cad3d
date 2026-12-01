@@ -1447,7 +1447,7 @@ byId('manufacturingBtn').addEventListener('click', () => {
     valid,saved:()=>snapshot.manufacturing,
     collect:async(progress,alive)=>{
       const ids=new Set(snapshot.instances.map(i=>i.partId));
-      const selected=snapshot.parts.filter(p=>!snapshot.instances.length||ids.has(p.id)),readings=Object.create(null);
+      const selected=snapshot.parts.filter(p=>!p.part.meta.purchased&&(!snapshot.instances.length||ids.has(p.id))),readings=Object.create(null);
       for(let i=0;i<selected.length;i++){
         if(!alive())throw new Error('Extracción cancelada');if(!valid())throw new Error('El proyecto cambió');
         progress(`Midiendo pieza ${i+1}/${selected.length}: ${selected[i].part.meta.name}`);
@@ -1684,8 +1684,8 @@ async function exportLaser(format = 'r2000') {
     const snapshot=JSON.stringify(projectSnapshot()),source=structuredClone(projectSnapshot());
     const fresh=()=>{if(snapshot!==JSON.stringify(projectSnapshot()))throw new Error('El proyecto cambió: cerrá y volvé a preparar el corte.');};
     await openLaserPanel({activeId:source.activePartId,
-      parts:()=>source.parts.map(entry=>({id:entry.id,name:entry.part.meta.name,quantity:Math.max(1,source.instances.filter(i=>i.partId===entry.id).length)})),
-      document:async(partId,faceIndex)=>{fresh();const entry=source.parts.find(p=>p.id===partId);if(!entry)throw new Error('Pieza inexistente.');const result=await kernel.request('laserDocument',{part:entry.part,faceIndex});fresh();if(isSuperseded(result))throw new Error('El cálculo fue reemplazado. Reintentá.');return result;},
+      parts:()=>source.parts.map(entry=>({id:entry.id,name:entry.part.meta.name,purchased:Boolean(entry.part.meta.purchased),quantity:Math.max(1,source.instances.filter(i=>i.partId===entry.id).length)})),
+      document:async(partId,faceIndex)=>{fresh();const entry=source.parts.find(p=>p.id===partId);if(!entry)throw new Error('Pieza inexistente.');if(entry.part.meta.purchased)throw new Error('Componente comprado: no se genera un corte láser de su envolvente.');const result=await kernel.request('laserDocument',{part:entry.part,faceIndex});fresh();if(isSuperseded(result))throw new Error('El cálculo fue reemplazado. Reintentá.');return result;},
       faceIndex:async hit=>{fresh();if(scope!=='part'||hit.itemId!=='part')throw new Error('Pasá a Pieza y elegí una cara plana del sólido activo.');const faces=await kernel.request('laserFaces');const face=faces.find(f=>f.faceId===hit.faceId);if(!face)throw new Error('La cara no es plana o cambió.');return face.index;},
       pickFace:done=>{setStatus('Elegí una cara plana; Escape vuelve al panel.');viewer.startPlacement(done);},cancelPick:()=>viewer.cancelPlacement(),
       highlight:(partId,outline,geometry)=>{

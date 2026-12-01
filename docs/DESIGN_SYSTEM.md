@@ -42,3 +42,8 @@ Encabezado nativo details/summary con nombre que admite salto, indicador de desp
 ## Materiales/muebles 0.7.0
 
 Acceso global desde barra superior. Modal ancho con grupos de formato, piezas plegables, estado aria-live, aria-busy e inert durante cálculo, errores recuperables y cancelación por cierre. Tablas con desplazamiento interno, campos fluidos, croquis escalados y controles táctiles a 320px. Se reutilizan estados hover/focus/active/disabled y movimiento reducido existentes.
+
+
+## Complementos0.9.0
+
+Seis grupos details/summary con controles fluidos, etiquetas asociadas y resumen aria-live. Valores incompatibles muestran recuperación antes de aplicar; la aplicación valida otra vez en core. aria-busy/inert durante creación/actualización. Sin animaciones nuevas; estados del modal y reduced-motion existentes. Entrada decimal en móvil y grupos plegables evitan mostrar todos los parámetros simultáneamente. Revisión visual real a320/768/1024+ pendiente.

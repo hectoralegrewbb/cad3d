@@ -1,3 +1,10 @@
+## 0.9.0 — alcance final
+
+- Nuevos: core/furnitureAccessories.js y ui/furnitureAccessoriesPanel.js, APIs autocontenidas.
+- Core: furniture, furnitureState, furnitureJoinery, manufacturingTakeoff y validation. UI: furniturePanel y estilos locales styles.css.
+- Tests: furnitureAccessories y furnitureAccessoriesPanel; conservación de suite previa.
+- Documentación y marcadores package/package-lock/index/README. App/laserPanel excluyen compras de medición para despiece y exportación láser. Sin modificaciones en kernel, IO, aire, movimiento, gestos ni servidor.
+
 ## 0.8.0 — alcance final
 
 - Core: furnitureState/furnitureJoinery nuevos; furniture, validation, manufacturing y manufacturingTakeoff extendidos por API pública.

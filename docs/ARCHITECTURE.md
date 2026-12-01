@@ -1,3 +1,13 @@
+## Complementos 0.9.0
+
+`spec.accessories` es opcional en recetas versión1. Su normalizador agrega defaults sin cambiar geometría de recetas anteriores. `furnitureAccessoryPlan` es puro: devuelve definiciones, colocaciones por rol, taladros, huecos, elevación, advertencias y envolventes de apertura. Consume únicamente el catálogo público y matemáticas; no contiene OpenCascade, DOM ni acceso a red.
+
+El generador construye sólidos mediante commands existentes y asigna identidades estables a cada función del cajón/puerta/herraje. Se separan definiciones de laterales/base/estantes cuando los mecanizados difieren. Regeneración, bloqueo frente a edición y guardado usan APIs previas. Hasta 64 definiciones del proyecto y 256 vínculos de instancia por receta, sin promesa de rendimiento máximo.
+
+`meta.purchased` identifica componentes comprados y fijaciones declaradas. El despiece los excluye de brutos y los agrupa en insumos por especificación/referencia; cuenta las instancias reales. Compra de correderas redondeada a pares completos y cantidad requerida conservada en el JSON. Los fingerprints de compra sirven para recuperar precio, no para autenticación. Cambios de especificación/referencia producen otra clave.
+
+La altura del cuerpo se reduce por la del apoyo y se eleva el conjunto para mantener la altura total. Herrajes pueden sobresalir del perímetro del cuerpo. Las envolventes de apertura son referencias geométricas conservadoras exportadas, sin reproducción cinemática ni solver de colisiones durante movimiento.
+
 ## Muebles asociativos 0.8.0
 
 La receta `furnitureAssemblies` opcional se agrega al formato de proyecto 1. Vincula definiciones e instancias por rol semántico, no por índice: agregar estantes no cambia la identidad de tapa/fondo. Cada vínculo conserva firma del estado generado. Regenerar verifica propiedad exclusiva, firmas, fijaciones, relaciones y acciones antes de construir el resultado completo, validar y sustituir el documento. Nombres/colores y planos manuales se conservan; sus cotas requieren revisión. Desvincular sólo quita la receta.

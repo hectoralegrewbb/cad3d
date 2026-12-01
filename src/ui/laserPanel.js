@@ -20,6 +20,7 @@ export async function openLaserPanel(hooks,{format='r2000'}={}){
   const confirm=checkInput(false,v=>{accepted=v;download.disabled=!profile||busy||(!profile.assessment.prismatic&&!accepted);},'Confirmo que exporto sólo el perfil seleccionado; rebajes, curvas y pliegues requieren revisar fabricación.');
   const run=async fn=>{if(busy||closed)return;busy=true;card.setAttribute('aria-busy','true');const token=++sequence;download.disabled=true;batch.disabled=true;for(const control of controls.querySelectorAll('select,input,button'))control.disabled=true;try{await fn(()=>!closed&&token===sequence);}catch(e){if(!closed)say(`${e.message} Corregí la pieza o elegí otra cara y reintentá.`,true);}finally{busy=false;card.setAttribute('aria-busy','false');if(!closed){for(const control of controls.querySelectorAll('select,input,button'))control.disabled=false;download.disabled=!profile||(!profile.assessment.prismatic&&!accepted);batch.disabled=false;}}};
   async function load(faceIndex){profile=null;preview.replaceChildren();faceSelect.replaceChildren();hooks.highlight?.(null,null,null);accepted=false;confirm.querySelector('input').checked=false;await run(async valid=>{
+    if(choices.find(p=>p.id===partSelect.value)?.purchased){say('Componente comprado: no se genera un corte láser de su envolvente. Elegí un tablero o pieza fabricada.');return;}
     say('Construyendo la pieza real y preparando contornos…');const result=await hooks.document(partSelect.value,faceIndex);if(!valid())return;
     const selectedIndex=faceIndex??result.faces[0].index;faceSelect.replaceChildren(...result.faces.map(f=>el('option',{value:f.index,selected:f.index===selectedIndex,text:`Cara ${f.index+1} · ${f.area.toFixed(2)} mm² · normal ${f.normal.map(v=>v.toFixed(2)).join('/')}`})));
     const geometry=loopsToLaserEntities(result.outline);laserEntitiesToDxf(geometry);profile={...result,geometry,assessment:result.outline.assessment};preview.replaceChildren(previewSvg(geometry));hooks.highlight?.(partSelect.value,result.outline,geometry);
@@ -30,6 +31,7 @@ export async function openLaserPanel(hooks,{format='r2000'}={}){
     const files=[],rows=[['pieza','nombre','cantidad','material','espesor_declarado_mm','ancho_mm','alto_mm','estado','archivo']],errors=[];
     const declared=thickness.value.trim()?Number(thickness.value.replace(',','.')):null;if(declared!==null&&(!Number.isFinite(declared)||declared<=0))throw new Error('El espesor declarado debe ser positivo.');
     for(const part of choices){say(`Preparando ${part.name}…`);try{
+      if(part.purchased)throw new Error('Componente comprado: no cortar su envolvente de referencia.');
       // La cara elegida se conserva para la pieza actual; las restantes usan su cara plana mayor.
       const result=part.id===partSelect.value&&profile?profile:await hooks.document(part.id),geometry=result.geometry??loopsToLaserEntities(result.outline),assessment=result.assessment??result.outline.assessment;
       if(!valid())return;

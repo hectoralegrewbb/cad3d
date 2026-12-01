@@ -1,3 +1,13 @@
+## APIs adicionales 0.9.0
+
+| Archivo | API pública | Consume / consumidores |
+|---|---|---|
+| core/furnitureAccessories.js | normalizeFurnitureAccessories, furnitureBodySpec, furnitureAccessoryPlan | Catálogo público profileCatalog, sin B-Rep. Consumido por estado, generador, manifiesto y UI |
+| core/furnitureAccessories.js | validateFurniturePurchase, purchasedFurnitureItems | Datos planos de proyecto; validation, takeoff y manifiesto |
+| ui/furnitureAccessoriesPanel.js | furnitureAccessoriesFields(values) | API pública del plan y controles DOM; furniturePanel |
+
+furniture.js traduce el plan en comandos públicos sketch/extrude/hole existentes. ManufacturingTakeoff separa componentes comprados y conserva su conteo aunque se desvincule la receta. No importa funciones internas de UI ni construye geometría. App pasa la clasificación de compra al panel láser; la API previa admite piezas sin ese campo. Las firmas y llamadas previas permanecen válidas.
+
 ## APIs adicionales 0.8.0
 
 | Archivo | API pública | Consumidores |

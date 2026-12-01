@@ -1,3 +1,4 @@
+import {validateFurniturePurchase} from './furnitureAccessories.js';
 import { validateFurnitureState } from './furnitureState.js';
 import { MAX_PROJECT_PARTS } from './projectLimits.js';
 import { validateManufacturing } from './manufacturing.js';
@@ -19,6 +20,7 @@ export function parseJson(text) {
 }
 export function validatePart(part) {
   if (!object(part) || !object(part.meta) || !Array.isArray(part.features) || !Array.isArray(part.params)) fail('estructura de pieza');
+  validateFurniturePurchase(part.meta.purchased);
   if (typeof part.meta.name !== 'string' || part.meta.name.length > 500) fail('nombre de pieza');
   if (part.meta.units && part.meta.units !== 'mm') fail('la unidad interna debe ser mm');
   if (part.features.length > 5000 || part.params.length > 1000) fail('demasiadas operaciones o parámetros');

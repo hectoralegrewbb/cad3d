@@ -285,3 +285,16 @@ button:focus-visible,summary:focus-visible,[tabindex]:focus-visible { outline:2p
 .manufacturing-modal .btn:disabled,.furniture-modal .btn:disabled { opacity:.5; }
 .furniture-modal { width:min(34rem,96vw);max-height:92dvh;overflow:auto; }
 @media(max-width:767px) { .manufacturing-actions .btn { flex:1 1 10rem;min-height:2.75rem; }.manufacturing-modal input,.manufacturing-modal select,.furniture-modal input,.furniture-modal select { min-height:2.75rem;font-size:1rem; }.manufacturing-modal,.furniture-modal { padding:.75rem; } }
+
+/* Complementos: grupos nativos, campos fluidos y estados heredados del modal. */
+.furniture-accessories { min-width:0; }
+.furniture-accessories p { overflow-wrap:anywhere; }
+.furniture-accessory-group { border:1px solid var(--line);border-radius:.5rem;margin-block:.6rem;padding:.5rem;min-width:0; }
+.furniture-accessory-group>summary { cursor:pointer;padding:.4rem;overflow-wrap:anywhere; }
+.furniture-accessory-group>summary:hover { background:rgba(77,163,255,.08); }
+.furniture-accessory-group>summary:active { background:rgba(77,163,255,.15); }
+.furniture-accessory-group>summary:focus-visible { outline:2px solid var(--accent);outline-offset:2px; }
+.furniture-accessory-fields { display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,14rem),1fr));gap:.5rem;margin-block-start:.5rem;min-width:0; }
+.furniture-accessory-fields input,.furniture-accessory-fields select { max-width:100%;width:100%;min-width:0;box-sizing:border-box; }
+.furniture-accessory-fields .check input { width:auto; }
+.furniture-accessory-fields>.muted { grid-column:1/-1; }

@@ -1,3 +1,17 @@
+# Verificación vigente — 0.9.0 (2026-12-01)
+
+Base main 05031f291cf6c4e362961e26e37c5c5f43ecaa66. Node24.22.3: **78/78 archivos de prueba aprobados** en la suite completa. Después de los últimos cambios se repitieron los casos de complementos (incluyendo variantes, metadatos, patrones inválidos y guardado legacy), paneles de muebles/fabricación y exclusión láser; pasaron. Sintaxis/importaciones relativas en172 módulos; diff sin errores.
+
+Geometría B-Rep: mueble de tableros y mixto1000×1500×500 con2 cajones,2 puertas,4 ruedas y8 escuadras sin errores ni interferencias. Altura total1500 y apoyo sobre0 dentro de tolerancia de caja0.02 mm. Casos adicionales: puerta única sin estantes, cajón sin manija/mecanizado, escuadras solas, mixto con patas y puerta, uniones atornilladas existentes. Volumen eliminado por cazoletas/tornillos/manijas,16 taladros de apoyo y2 de lateral de cajón coincide con cilindros analíticos.
+
+Se verifican IDs por rol al cambiar ancho/cantidad, actualizaciones inmutables, undo/redo, guardado/reapertura con y sin accessories, desvincular sin perder compras y bloqueo por uso externo/cambio de referencia. Cantidades2 pares de rieles,4 manijas,4 bisagras,4 ruedas y8 escuadras en caso completo; pares enteros ante un riel adicional y cantidades reales al quitar ruedas. Las compras no se convierten en brutos.
+
+UI DOM: seis grupos de parámetros, conservación al editar receta, error de ajuste sin aplicación parcial y recuperación; lote/selección láser excluyen compras y listan motivo sin consultar el kernel para ese componente. Suite previa de aire, movimiento, láser, bocetos, gestos y CAD pasó.
+
+Estas pruebas no validan layout/GPU/dispositivos reales, catálogo de marca, montaje/resistencia ni taller. El informe es parcial si faltan fijaciones de caja/fondo/fachada de cajón o adaptación a metal. Las envolventes de apertura no son cinemática. Pasos manuales pendientes en VERIFICACION.md.
+
+---
+
 # Verificación vigente — 0.8.0 (2026-12-01)
 
 Base main 87e5ae554fdfcbfd5c2159c80ac5f14e344f62d9. Node24.22.3: **76/76 archivos aprobados** en la suite completa. Después del endurecimiento final de receta obligatoria se repitió furnitureRegeneration y pasó. Sintaxis/importaciones relativas comprobadas en 170 módulos; diff sin errores.

@@ -1,3 +1,16 @@
+## Datos y validaciones 0.9.0
+
+Sin cambios de auth, fetch, servidor, backend ni telemetría. La persistencia existente guarda estos datos; no se agregan bases ni servicios.
+
+| Dato | Ubicación | Lectores | Retención / eliminación |
+|---|---|---|---|
+| accessories: medidas, cantidades, patrones, referencias y opciones | furnitureAssemblies[].spec en .proj3d/autoguardado/revisiones existentes | Estado, generador, UI, manifiesto | Hasta actualizar/quitar complemento, desvincular receta o borrar documento; revisiones hasta rotación/borrado |
+| purchased: identificación de compra, unidad por instancia y fijaciones | parts[].part.meta, también .part3d y duplicados/exportaciones | Validador de parte y fabricación global | Conservado al desvincular; se elimina al borrar la definición/documento |
+| Insumos automáticos y precios | manufacturing.extras al guardar configuración | Validador y panel existentes | Cantidades reextraídas al abrir; configuración hasta reemplazo/borrado |
+| Operaciones y envolventes de apertura | Memoria del plan y manifiesto descargado | UI y usuario | Memoria hasta cierre; archivo hasta borrado manual |
+
+Se rechazan tipos/rangos no finitos, cantidades excesivas, cazoletas fuera del espesor, patrones que no caben, huecos inexistentes, superposición de puertas/cajones y alturas incompatibles con apoyos. El lector valida también componentes comprados de archivos sueltos. Referencias se renderizan como texto; CSV/SVG mantienen escapes existentes. El plan no registra proyectos/referencias en logs. No certifica piezas ni valida identidad del proveedor.
+
 ## Datos y fronteras 0.8.0
 
 Sin cambios en auth, servidor, fetch ni servicios externos. Se reutiliza persistencia existente.

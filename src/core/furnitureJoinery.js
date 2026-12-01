@@ -1,8 +1,9 @@
+import {furnitureBodySpec,furnitureAccessoryPlan,purchasedFurnitureItems} from './furnitureAccessories.js';
 import {normalizeFurnitureSpec,furnitureStatus} from './furnitureState.js';
 
 // Declaración de uniones y taladros, en coordenadas locales del tablero (mm).
 export function furnitureConnections(input) {
-  const s=normalizeFurnitureSpec(input),j=s.joinery,joints=[],drills={Laterales:[],Horizontales:[]};
+  const original=normalizeFurnitureSpec(input),s=furnitureBodySpec(original),j=s.joinery,joints=[],drills={Laterales:[],Horizontales:[]};
   if(s.kind==='cabinet') {
     const depth=s.depth-s.back,positions=Array.from({length:j.perEdge},(_,i)=>j.inset+i*(depth-2*j.inset)/(j.perEdge-1));
     for(let level=0;level<s.shelves+2;level++) {
@@ -14,7 +15,7 @@ export function furnitureConnections(input) {
   } else {
     for(let level=0;level<s.shelves+1;level++)for(let rail=0;rail<4;rail++)for(const end of [0,1])joints.push({id:`level-${level+1}-rail-${rail+1}-${end}`,a:`rail-${level+1}-${rail+1}`,b:`post-${[[1,3],[2,4],[1,2],[3,4]][rail][end]}`,memberA:5+level*4+rail,memberB:[[1,3],[2,4],[1,2],[3,4]][rail][end],type:j.mode,weldLength:j.mode==='weld'?j.weldPerJoint:0});
   }
-  return {joints,drills,spec:s};
+  return {joints,drills,spec:original};
 }
 export function furnitureManifest(project, recipe) {
   const state=furnitureStatus(project,recipe),connections=furnitureConnections(recipe.spec),spec=connections.spec,j=spec.joinery;
@@ -26,5 +27,9 @@ export function furnitureManifest(project, recipe) {
     if(j.weldPerJoint>0)extras.push({id:`${recipe.id}:weld`,auto:true,name:`${recipe.name.slice(0,80)}: cordón de soldadura declarado`,quantity:joints.length*j.weldPerJoint/1000,unit:'m',unitPrice:null});
     else warnings.push(`${recipe.name}: hay ${joints.length} uniones de metal sin longitud de cordón declarada`);
   }
-  return {version:1,furnitureId:recipe.id,name:recipe.name,spec,editable:state.editable,warnings,joints,drills:connections.drills,extras,notes:spec.kind==='mixed'?'Uniones metálicas a tope. No incluye fijación de tableros a metal, consumible ni resistencia de soldadura.':'Taladros locales de paso en laterales y pilotos de canto en horizontales. Fondo/herrajes adicionales por definir. No certifica la unión.'};
+  const accessory=furnitureAccessoryPlan(spec),owned=new Set(recipe.instances.map(i=>i.id));
+  const purchased=purchasedFurnitureItems({...project,instances:project.instances.filter(i=>owned.has(i.id)),parts:project.parts.filter(p=>recipe.parts.some(b=>b.partId===p.id))},{catalogWhenEmpty:false});
+  warnings.push(...accessory.warnings.map(w=>recipe.name+': '+w));
+  const machining=recipe.parts.flatMap(b=>{const part=project.parts.find(p=>p.id===b.partId)?.part;return (part?.features??[]).filter(f=>f.type==='hole'&&!f.suppressed).map(feature=>({partId:b.partId,partRole:b.role,instanceIds:recipe.instances.filter(i=>i.partId===b.partId).map(i=>i.id),feature:structuredClone(feature)}));});
+  return {version:1,machining,accessories:{operations:accessory.operations.map(o=>({...o,partId:recipe.parts.find(b=>b.role===o.partRole)?.partId??null})),motion:accessory.motion,purchased,placements:accessory.placements.map(p=>({...p,instanceId:recipe.instances.find(i=>i.role===p.id)?.id??null})),coordinateSystem:'mm locales del tablero; montaje relativo al cuerpo, antes de elevación por apoyos',warnings:accessory.warnings},furnitureId:recipe.id,name:recipe.name,spec,editable:state.editable,warnings,joints,drills:connections.drills,extras,notes:spec.kind==='mixed'?'Uniones metálicas a tope. No incluye fijación de tableros a metal, consumible ni resistencia de soldadura.':'Taladros locales de paso en laterales y pilotos de canto en horizontales. Fondo/herrajes adicionales por definir. No certifica la unión.'};
 }
