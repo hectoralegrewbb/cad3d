@@ -1,3 +1,10 @@
+##0.10.0 — alcance final
+
+- Nuevos: core/explodedView.js, kernel/explodedGeometry.js, viewer/explodedPreview.js, drawing/explodedDrawing.js, io/explodedReport.js y ui/explodedViewPanel.js.
+- Integración: app/main, validation, kernelService, export público buildFrameMembers en partBuilder, reexport en assemblyDrawing, botón index y estilos locales.
+- Pruebas: explodedView, explodedGeometry, explodedViewPanel y explodedPreview. Documentación y marcadores de versión.
+- No se modifican viewer.js, planos legacy, modelos de fabricación, aire, partículas, movimiento, gestos ni servidor. La construcción frame utiliza el constructor de miembros compartido para conservar ingletes.
+
 ## 0.9.0 — alcance final
 
 - Nuevos: core/furnitureAccessories.js y ui/furnitureAccessoriesPanel.js, APIs autocontenidas.

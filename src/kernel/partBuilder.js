@@ -233,11 +233,11 @@ function shapeDrawing(rep, shape) {
 }
 
 // Estructura de perfiles: cada barra es el perfil extruido entre dos puntos; en los nudos de dos barras se cortan con el plano de inglete.
-function buildFrame(rep, solid, feature, params) {
+function frameMemberPieces(rep, feature, params = {}) {
   const spec = frameSpec(feature, params);
   if (!spec.members.length) throw new Error('Agregá al menos una barra');
-  let result = null;
-  spec.members.forEach((member) => {
+  const pieces = [];
+  try { spec.members.forEach((member) => {
     const plane = new rep.Plane(member.a, member.xDir, member.d);
     let piece = shapeDrawing(rep, spec.shape.outer).sketchOnPlane(plane).extrude(member.length);
     if (spec.shape.hole) piece = piece.cut(shapeDrawing(rep, spec.shape.hole).sketchOnPlane(new rep.Plane(member.a, member.xDir, member.d)).extrude(member.length));
@@ -251,9 +251,22 @@ function buildFrame(rep, solid, feature, params) {
       const removed = rep.drawRectangle(big, big).sketchOnPlane(new rep.Plane(cutPlane.point, xd.map((v) => v / l), away)).extrude(big);
       piece = piece.cut(removed);
     });
-    result = result ? result.fuse(piece) : piece;
+    pieces.push({index:member.index,label:member.label,shape:piece});
   });
-  return combine(solid, shifted(result, feature, params), 'add');
+    return pieces;
+  } catch(error) {pieces.forEach(p=>p.shape.delete?.());throw error;}
+}
+
+export function buildFrameMembers(rep, feature, params = {}) {
+  const pieces=frameMemberPieces(rep,feature,params);
+  try {for(const p of pieces){const next=shifted(p.shape,feature,params);if(next!==p.shape)p.shape.delete?.();p.shape=next;}return pieces;}
+  catch(error){pieces.forEach(p=>p.shape.delete?.());throw error;}
+}
+
+function buildFrame(rep, solid, feature, params) {
+  const pieces=frameMemberPieces(rep,feature,params);let result=null;
+  try {for(const p of pieces){if(!result)result=p.shape.clone();else {const next=result.fuse(p.shape);result.delete?.();result=next;}}return combine(solid,shifted(result,feature,params),'add');}
+  finally {pieces.forEach(p=>p.shape.delete?.());}
 }
 
 function buildRevolve(rep, solid, feature, sketch, params) {

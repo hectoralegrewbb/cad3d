@@ -1,3 +1,4 @@
+import {validateExplodedViews} from './explodedView.js';
 import {validateFurniturePurchase} from './furnitureAccessories.js';
 import { validateFurnitureState } from './furnitureState.js';
 import { MAX_PROJECT_PARTS } from './projectLimits.js';
@@ -91,6 +92,7 @@ export function validateProject(data) {
   if (!ids.has(data.activePartId)) fail('pieza activa inexistente');
   if(data.assembly?.drawing?.views)data.assembly.drawing.views.forEach(v=>{if(!id(v.id))fail('ID de vista de conjunto');});
   validateFurnitureState(data);
+  validateExplodedViews(data);
   if(data.manufacturing!==undefined)validateManufacturing(data.manufacturing);
   if(data.simulation!==undefined)particleConfig(data.simulation);
   if(data.mates&&!Array.isArray(data.mates))fail('relaciones de conjunto');

@@ -1,0 +1,34 @@
+import * as THREE from 'three';
+import {OrbitControls} from '../../vendor/three/OrbitControls.js';
+const palette=[0x9fb4cc,0xd6a35c,0x7fb88a,0xc47f9b,0x8f8fd1,0xc9c36a];
+// API de escena independiente: no utiliza Viewer ni las mallas/cámaras del documento.
+export function buildPresentationObjects(source,plan) {
+  const root=new THREE.Group(),resources=new Set(),geometry=new Map(),edges=new Map(),materials=new Map();
+  for(const item of plan.items){const data=source.geometries[item.key];let g=geometry.get(item.key),edge=edges.get(item.key);
+    if(!g){g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(data.vertices,3));g.setIndex(new THREE.BufferAttribute(data.triangles,1));if(data.normals?.length===data.vertices.length)g.setAttribute('normal',new THREE.BufferAttribute(data.normals,3));else g.computeVertexNormals();geometry.set(item.key,g);resources.add(g);
+      const lines=[];for(const e of data.edges??[])if(!e.smooth)for(let k=3;k<e.points.length;k+=3)lines.push(...e.points.slice(k-3,k+3));edge=new THREE.BufferGeometry().setAttribute('position',new THREE.Float32BufferAttribute(lines,3));edges.set(item.key,edge);resources.add(edge);}
+    let material=materials.get(item.number);if(!material){material=new THREE.MeshStandardMaterial({color:palette[(item.number-1)%palette.length],metalness:.1,roughness:.7,polygonOffset:true,polygonOffsetFactor:1,polygonOffsetUnits:1});materials.set(item.number,material);resources.add(material);}
+    const mesh=new THREE.Mesh(g,material),lineMaterial=new THREE.LineBasicMaterial({color:0x172130}),lines=new THREE.LineSegments(edge,lineMaterial);resources.add(lineMaterial);
+    for(const node of [mesh,lines]){node.userData.itemId=item.id;node.position.fromArray(item.pos.map((v,k)=>v+item.offset[k]));node.rotation.set(...item.rot.map(v=>v*Math.PI/180),'ZYX');root.add(node);}
+  }
+  if(plan.settings.guides){const vertices=[];for(const i of plan.items){const c=i.bounds[0].map((v,k)=>(v+i.bounds[1][k])/2);if(i.offset.some(v=>v!==0))vertices.push(...c.map((v,k)=>v-i.offset[k]),...c);}const g=new THREE.BufferGeometry().setAttribute('position',new THREE.Float32BufferAttribute(vertices,3)),m=new THREE.LineDashedMaterial({color:0x7c8b9e,dashSize:5,gapSize:3});resources.add(g);resources.add(m);const line=new THREE.LineSegments(g,m);line.computeLineDistances();root.add(line);}
+  root.userData.resources=resources;return root;
+}
+export function disposePresentationObjects(root) {if(!root)return;for(const resource of root.userData.resources??[])resource.dispose();root.userData.resources?.clear();root.removeFromParent();root.clear();}
+export function createExplodedPreview(host,{onPick=()=>{},onError=()=>{}}={}) {
+  const canvas=document.createElement('canvas');canvas.setAttribute('aria-label','Vista 3D del despiece: arrastrar para girar, dos dedos para ampliar');host.append(canvas);
+  let renderer;try{renderer=new THREE.WebGLRenderer({canvas,antialias:true});}catch(error){canvas.remove();onError('La vista 3D no está disponible. Usá la vista SVG.');return {set(){},dispose(){},reset(){}};}
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.5));const scene=new THREE.Scene();scene.background=new THREE.Color(0x1d222b);scene.add(new THREE.HemisphereLight(0xffffff,0x445066,1.5));const light=new THREE.DirectionalLight(0xffffff,1.8);light.position.set(2,-3,5);scene.add(light);
+  const camera=new THREE.PerspectiveCamera(35,1,.1,1e9);camera.up.set(0,0,1);const controls=new OrbitControls(camera,canvas);controls.enableDamping=false;
+  const layer=document.createElement('div');layer.className='exploded-labels';host.append(layer);let root=null,plan=null,frame=0,disposed=false,down=null;
+  const render=()=>{if(disposed||frame)return;frame=requestAnimationFrame(()=>{frame=0;if(disposed)return;renderer.render(scene,camera);for(const label of layer.children){const p=new THREE.Vector3(...label.anchor).project(camera);label.style.left=`${(p.x+1)/2*100}%`;label.style.top=`${(1-p.y)/2*100}%`;label.hidden=p.z>1||p.z< -1;}});};
+  const resize=()=>{const w=host.clientWidth,h=host.clientHeight;if(!w||!h)return;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();render();};
+  const observer=new ResizeObserver(resize);observer.observe(host);controls.addEventListener('change',render);
+  const reset=()=>{if(!plan)return;const c=plan.bounds[0].map((v,k)=>(v+plan.bounds[1][k])/2),radius=Math.max(1,Math.hypot(...plan.bounds[1].map((v,k)=>v-plan.bounds[0][k]))),distance=radius*2.2;controls.target.fromArray(c);camera.position.set(c[0]+distance,c[1]-distance,c[2]+distance*.8);camera.near=Math.max(.01,radius/10000);camera.far=Math.max(100,radius*100);camera.updateProjectionMatrix();controls.update();render();};
+  const pointerDown=e=>{if(e.button>0)return;down={x:e.clientX,y:e.clientY,multi:e.isPrimary===false};},pointerUp=e=>{if(!down||down.multi||Math.hypot(e.clientX-down.x,e.clientY-down.y)>5){down=null;return;}down=null;const rect=canvas.getBoundingClientRect(),ray=new THREE.Raycaster();ray.setFromCamera(new THREE.Vector2((e.clientX-rect.left)/rect.width*2-1,-(e.clientY-rect.top)/rect.height*2+1),camera);const hit=ray.intersectObjects(root?.children.filter(n=>n.isMesh)??[])[0];if(hit)onPick(hit.object.userData.itemId);};
+  const lost=e=>{e.preventDefault();onError('Se perdió la vista 3D. La vista SVG y los archivos siguen disponibles.');};canvas.addEventListener('webglcontextlost',lost);canvas.addEventListener('pointerdown',pointerDown);canvas.addEventListener('pointerup',pointerUp);
+  return {
+    set(source,next){if(disposed)return;disposePresentationObjects(root);root=null;plan=next;if(plan.items.reduce((n,i)=>n+source.geometries[i.key].triangles.length/3,0)>2000000){layer.replaceChildren();onError('Vista 3D limitada a 2 millones de triángulos: usá SVG, un representante o reducí el alcance.');render();return;}root=buildPresentationObjects(source,plan);scene.add(root);layer.replaceChildren();if(plan.settings.balloons)for(const i of plan.items){const label=document.createElement('span');label.textContent=String(i.number)+(plan.settings.unique&&i.quantity>1?` ×${i.quantity}`:'');label.anchor=i.bounds[0].map((v,k)=>(v+i.bounds[1][k])/2);layer.append(label);}resize();reset();if(plan.settings.camera){camera.position.fromArray(plan.settings.camera.position);controls.target.fromArray(plan.settings.camera.target);controls.update();render();}},reset,camera:()=>({position:camera.position.toArray(),target:controls.target.toArray()}),
+    dispose(){if(disposed)return;disposed=true;cancelAnimationFrame(frame);observer.disconnect();controls.removeEventListener('change',render);controls.dispose();canvas.removeEventListener('webglcontextlost',lost);canvas.removeEventListener('pointerdown',pointerDown);canvas.removeEventListener('pointerup',pointerUp);disposePresentationObjects(root);renderer.dispose();renderer.forceContextLoss();canvas.remove();layer.remove();},
+  };
+}

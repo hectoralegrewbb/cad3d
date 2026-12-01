@@ -47,3 +47,8 @@ Acceso global desde barra superior. Modal ancho con grupos de formato, piezas pl
 ## Complementos0.9.0
 
 Seis grupos details/summary con controles fluidos, etiquetas asociadas y resumen aria-live. Valores incompatibles muestran recuperación antes de aplicar; la aplicación valida otra vez en core. aria-busy/inert durante creación/actualización. Sin animaciones nuevas; estados del modal y reduced-motion existentes. Entrada decimal en móvil y grupos plegables evitan mostrar todos los parámetros simultáneamente. Revisión visual real a320/768/1024+ pendiente.
+
+
+## Despiece0.10.0
+
+Modal fluido con controles en grilla adaptable, escena propia de altura clamp y lista lateral desde1024px. En móvil se apilan; controles y summaries táctiles de44px. Grupos nativos details y miembros diferidos al abrir. aria-live, aria-busy/inert durante preparación, cierre disponible y estados hover/focus/active/disabled existentes. Errores ofrecen reintentar/corregir/reducir alcance. Sin animación nueva ni espera artificial; cámara por interacción directa y SVG alternativo. QA real de GPU/móvil pendiente.

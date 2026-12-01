@@ -1,3 +1,15 @@
+## Despiece0.10.0
+
+El origen se consulta en el worker por `explodedSource({project,settings})`, con validación y copia del proyecto. Construye geometría independiente, sin sustituir current/assembly ni podar cachés del conjunto. Reutiliza definiciones entre instancias; las cajas transformadas se calculan con8 esquinas. El formato de respuesta sólo contiene datos clonables, sin objetos OpenCascade.
+
+El plan puro contiene desplazamientos de presentación, números y BOM del alcance original. Un representante/ocultar/grupos no cambian cantidades. Las distribuciones de fila/grilla respetan cajas y separación; ajustes manuales y explosión son heurísticos, con aviso de cajas superpuestas y sin evaluación de interferencia física. Los grupos pertenecen a la vista, son de un nivel y no son subconjuntos mecánicos.
+
+La previsualización utiliza otra escena/contexto con ciclo de vida explícito. No se modifica viewer.js ni las poses del documento. Los buffers se comparten entre instancias de una definición dentro de la escena; cerrar los libera. Si falla WebGL o se supera el presupuesto3D se conserva la lámina SVG. No se agrega animación.
+
+`explodedViews` es opcional en formato de proyecto1, hasta20 vistas; guarda ajustes/cámara y fingerprint, sin duplicar mallas/B-Rep. El fingerprint es una invalidación de contenido, no autenticación. Cambiar partes, posiciones, relaciones o vínculos de mueble invalida; guardar vistas o precios no cambia el origen. Tras invalidar, recalcular limpia asociaciones por índice. Undo/redo compara también la colección de vistas.
+
+Las láminas proyectan aristas muestreadas ortográficamente, sin eliminar ocultas ni acotar. BOM y advertencias se paginan completas. No modifican los planos existentes ni sustituyen despiece de fabricación, mecanizado, nesting o CAM. El PDF se obtiene por la impresión vectorial del navegador.
+
 ## Complementos 0.9.0
 
 `spec.accessories` es opcional en recetas versión1. Su normalizador agrega defaults sin cambiar geometría de recetas anteriores. `furnitureAccessoryPlan` es puro: devuelve definiciones, colocaciones por rol, taladros, huecos, elevación, advertencias y envolventes de apertura. Consume únicamente el catálogo público y matemáticas; no contiene OpenCascade, DOM ni acceso a red.

@@ -1,3 +1,15 @@
+## Casos manuales0.10.0
+
+- A320/768/1024+ abrir Despiece, girar/ampliar3D, cambiar controles, desplazarse por lista, teclado/foco/Escape y exportación. Comprobar cierre/reapertura sin pérdida de recursos. QA real pendiente.
+- Conjunto con tres instancias giradas de una pieza: fila/grilla separados por cajas; un representante conserva cantidad3. Ocultar no baja el total. Ver montaje original muestra las tres poses originales.
+- Mueble completo: seleccionar receta, agrupar cajón/correderas/manija, mover bloque, desagrupar, cambiar dirección/signo y ΔXYZ. Comprados conservan clasificación y cantidades; Materiales y cortes permanece igual.
+- Perfil en L con inglete: separar miembros conserva corte y posición; volver a pieza completa. Perfil con mecanizado posterior avisa y conserva cuerpos finales. Pieza con dos sólidos permite cuerpos separados; sólido fusionado permanece único.
+- Catálogo sin instancias: una por definición. STL/superficie suave: presentación de malla completa con triangulación si no tiene aristas visibles; no se reconstruye jerarquía.
+- Guardar dos vistas con cámaras/hojas diferentes, .proj3d/reabrir, deshacer/rehacer y eliminar. Editar una dimensión o posición invalida la vista; recalcular limpia referencias antiguas. Cambiar documento mientras prepara bloquea el resultado/exportación.
+- Exportar BOM larga y advertencias largas a SVG/PDF: todas las hojas incluidas, sin pérdida por paginación. Nombres con comillas/markup/fórmulas deben renderizarse como texto. Archivo CSV con cantidades completas.
+- Bloquear popup: error recuperable con exportación SVG disponible. Segundo contexto WebGL no disponible o perdido: SVG debe seguir utilizable. Conjuntos grandes: mensaje de límite, reducción de alcance/un representante.
+- Verificar que geometría, mates, cámara del visor principal, cotas, masas, lista de corte y simulación no cambian por abrir/guardar/cerrar una vista. Estas comprobaciones reales no se sustituyen por DOM simulado.
+
 ## Casos manuales 0.9.0
 
 - Abrir Muebles a320/768/1024+; desplegar las seis familias, recorrer con teclado, comprobar foco, scroll, referencias largas, estados de error y cierre. QA visual/dispositivo pendiente.

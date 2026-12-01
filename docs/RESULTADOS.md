@@ -1,3 +1,17 @@
+# Verificación vigente — 0.10.0 (2026-12-01)
+
+Base main7c790b8c3343d193af6a09add126cc320672d4e2. Node24.22.3. **82/82 archivos de prueba aprobados en dos ejecuciones completas**; la segunda incluye el constructor frame con orden de transformación legacy conservado. Las comprobaciones finales adicionales del mueble completo, BOM paginada larga y lookup de grupos volvieron a pasar, junto con panel y objetos3D. Sintaxis/importaciones relativas en178 módulos; diff sin errores.
+
+Nuevas pruebas: fila/grilla sin solapes en X/Y/Z; grupos que se mueven rígidamente; cantidades exactas con representantes/ocultamiento; transformaciones por instancia; estado fuente inmutable; guardado/reapertura de cámara/hoja/vistas; undo/redo y referencias obsoletas/duplicadas/inválidas.
+
+Kernel nativo: dos cuerpos de una misma pieza, marco con ingletes,14 componentes de mueble mixto por miembros, malla completa, esfera sin aristas duras y pieza híbrida sólido+malla. El volumen de miembros con inglete coincide con el marco y la consulta conserva el área exportable del documento activo. Mueble completo de tableros con cajones, puertas, ruedas y escuadras: sin exclusiones, una entrada por instancia, cantidades conservadas, grilla sin solapes y documento original idéntico.
+
+Exportación: SVG de aristas, PDF vectorial por impresión, listado y advertencias paginados; nombres largos y último marcador de advertencia presentes; escape de markup y neutralización de fórmulas CSV. UI DOM: guardar/exportar, grupos y ajustes vigentes, cierre durante preparación, errores recuperables, bloqueo de modelo/vista obsoletos y recalcular. Three.js sin GPU: geometría compartida, transformaciones correctas, datos de origen intactos y liberación de todos los recursos.
+
+La suite previa de CAD, fabricación, muebles, aire, partículas, movimiento, gestos y planos pasa. No se verificó en GPU real/Android ni impresión física/PDF de navegador en esta ejecución; los tests de escena usan Three.js sin renderer y los de UI usan DOM simulado. QA real a320/768/1024+ pendiente en VERIFICACION.md. No se garantiza reconstrucción de componentes fusionados, ausencia de solapes en explosión heurística, secuencia de desmontaje ni cotas de fabricación.
+
+---
+
 # Verificación vigente — 0.9.0 (2026-12-01)
 
 Base main 05031f291cf6c4e362961e26e37c5c5f43ecaa66. Node24.22.3: **78/78 archivos de prueba aprobados** en la suite completa. Después de los últimos cambios se repitieron los casos de complementos (incluyendo variantes, metadatos, patrones inválidos y guardado legacy), paneles de muebles/fabricación y exclusión láser; pasaron. Sintaxis/importaciones relativas en172 módulos; diff sin errores.

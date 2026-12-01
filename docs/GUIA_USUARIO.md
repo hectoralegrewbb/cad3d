@@ -1,3 +1,17 @@
+## Despiece global —0.10.0
+
+1. Abrí **Despiece** en la barra superior. La previsualización se abre en una escena independiente del montaje.
+2. Elegí **Conjunto completo**, un mueble o **Catálogo**. Catálogo significa una unidad por definición en su origen, no cantidades del ensamble. Para limitar el alcance, desplegá una referencia, marcá instancias y usá **Usar instancias marcadas como alcance**.
+3. En **Separar** elegí piezas completas, cuerpos independientes o miembros de perfiles. Los perfiles con operaciones posteriores se conservan como cuerpos finales y muestran advertencia; no se inventa cómo repartir esos mecanizados. Un STL no recupera componentes originales.
+4. Elegí **Fila**, **Grilla** o **Vista explotada**. Cambiá eje, separación y columnas. Las orientaciones originales se conservan. Explosión es ajustable y no representa orden real de desmontaje.
+5. Marcá componentes y **Agrupar marcados** para mover un subconjunto como bloque. Podés renombrarlo, desplegar su movimiento, cambiar eje/sentido y desplazamiento o desagrupar. Son grupos de esta vista, sin modificar la estructura mecánica.
+6. Elegí un componente para ajustar ΔXYZ, dirección, orden u ocultamiento. **Un representante por definición** reduce el dibujo conservando el total. **Ver montaje original** muestra todas las instancias sin desplazamientos de presentación.
+7. Guardá una vista con nombre; se conservan distribución, cámara3D y vista/hoja de lámina. **Guardar como nueva vista** permite otra configuración. Eliminar una vista no elimina geometría. Guardar/abrir .proj3d y deshacer/rehacer usan el flujo existente.
+8. Si cambia el modelo, la vista guardada queda desactualizada. **Recalcular con el modelo actual** limpia grupos, ocultamientos y ajustes antiguos para evitar reasignar cuerpos; revisá el resultado y guardalo. Si el documento cambia con el panel abierto, cerrá y abrí Despiece.
+9. **Exportar SVG** descarga todas las hojas en ZIP, **Imprimir / PDF** abre la impresión del navegador y **Listado CSV** conserva nombres/cantidades/referencias y exclusiones. Las láminas son de presentación, sin eliminación de ocultas ni cotas de fabricación. La cámara3D libre y la orientación fija de lámina se controlan por separado.
+
+Límites explícitos evitan vistas sin cota. Si falla el segundo contexto3D o la geometría es demasiado grande, usá la lámina SVG, un representante o un alcance menor. Las advertencias identifican componentes excluidos y aristas simplificadas. No se modifica fabricación, materiales, simulación ni posición de instancias.
+
 ## Cajones y herrajes — 0.9.0
 
 1. Abrí **Muebles**, elegí uno de los muebles con receta o creá uno nuevo. Seis grupos dentro de **Cajones y complementos** permiten editar cada familia.

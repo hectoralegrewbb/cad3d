@@ -1,3 +1,17 @@
+## Despiece0.10.0: datos y fronteras
+
+Sin cambios en autenticación, fetch, servidor, IndexedDB ni servicios externos. El nuevo estado utiliza el guardado existente.
+
+| Dato | Ubicación | Lectores | Vida / eliminación |
+|---|---|---|---|
+| explodedViews: nombre, fingerprint, alcance, grupos, orden, ocultamiento, ajustes, cámara y hoja | Proyecto JSON/.proj3d, autoguardado y revisiones existentes | Validador, panel y coordinador | Hasta Eliminar vista/reemplazar documento; revisiones hasta rotación/borrado |
+| Geometrías y posiciones de presentación | Memoria del worker/respuesta y escena aislada | Panel, visor de presentación y exportador | Se reemplazan al preparar otro alcance; cerrar elimina escena, observer, listeners y URLs; no se guardan en la receta |
+| Láminas SVG/PDF y CSV | Descarga explícita o ventana de impresión | Usuario | Hasta borrar archivo/cerrar impresión |
+
+Se limitan cantidad de vistas, referencias, miembros, grupos, tamaños y coordenadas; se rechazan modos desconocidos, números no finitos, duplicados y pertenencia a dos grupos. El origen se valida antes de construir. Datos obsoletos bloquean guardar/exportar; el resultado tardío de una preparación cerrada se descarta (no interrumpe una booleana nativa ya iniciada). Referencias antiguas pueden abrirse para recuperar/eliminar vistas sin bloquear el proyecto.
+
+Texto mediante textContent o escapado SVG; CSV neutraliza fórmulas. La impresión contiene únicamente SVG escapado generado por el programa y estilos de hoja constantes. No se registran contenidos de proyectos ni credenciales. Los fingerprints no son controles criptográficos de seguridad ni identidad.
+
 ## Datos y validaciones 0.9.0
 
 Sin cambios de auth, fetch, servidor, backend ni telemetría. La persistencia existente guarda estos datos; no se agregan bases ni servicios.

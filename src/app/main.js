@@ -1,3 +1,7 @@
+import {openExplodedViewPanel} from '../ui/explodedViewPanel.js';
+import {createExplodedPreview} from '../viewer/explodedPreview.js';
+import {explodedSourceSignature,saveExplodedView,deleteExplodedView} from '../core/explodedView.js';
+import {explodedSvgPages,explodedPrintHtml} from '../io/explodedReport.js';
 import { furnitureStatus } from '../core/furnitureState.js';
 import { furnitureManifest } from '../core/furnitureJoinery.js';
 import { openManufacturingPanel } from '../ui/manufacturingPanel.js';
@@ -1439,6 +1443,24 @@ function loadPart(part) {
 byId('saveBtn').addEventListener('click', saveFile);
 byId('helpBtn').addEventListener('click', () => (byId('helpModal').hidden = false));
 // Fabricación global: consultas sobre copias y guardia de vigencia del documento.
+byId('explodedBtn').addEventListener('click',()=>{
+  const snapshot=structuredClone(projectSnapshot()),signature=explodedSourceSignature(snapshot);
+  const valid=()=>explodedSourceSignature(projectSnapshot())===signature;
+  const fresh=()=>{if(!valid())throw new Error('El modelo cambió; cerrá y volvé a abrir Despiece');};
+  openExplodedViewPanel({
+    defaultScope:snapshot.instances.length?'assembly':'catalog',valid,
+    list:()=>projectSnapshot().explodedViews??[],
+    scopes:()=> (snapshot.furnitureAssemblies??[]).map(r=>({id:`furniture:${r.id}`,name:`Mueble: ${r.name}`,selection:r.instances.map(i=>i.id).filter(id=>snapshot.instances.some(i=>i.id===id))})).filter(r=>r.selection.length),
+    collect:async(settings,alive)=>{fresh();const result=await kernel.request('explodedSource',{project:snapshot,settings},{channel:'exploded-source',latestOnly:true});if(!alive())return null;fresh();if(isSuperseded(result))throw new Error('Preparación reemplazada; reintentá');return result;},
+    preview:(host,hooks)=>createExplodedPreview(host,hooks),
+    save:view=>{fresh();project=saveExplodedView(projectSnapshot(),view);scheduleJournal();scheduleSave();return project.explodedViews.find(v=>v.id===view.id)??project.explodedViews.at(-1);},
+    remove:id=>{fresh();project=deleteExplodedView(projectSnapshot(),id);scheduleJournal();scheduleSave();},
+    csv:text=>{fresh();downloadBlob(new Blob([text],{type:'text/csv;charset=utf-8'}),'despiece.csv');},
+    svg:drawing=>{fresh();const files=explodedSvgPages(drawing);if(files.length===1)downloadBlob(new Blob([files[0].text],{type:'image/svg+xml'}),files[0].name);else downloadBlob(zipStore(files.map(f=>({name:f.name,data:new TextEncoder().encode(f.text)}))),'despiece-hojas.zip');},
+    pdf:drawing=>{fresh();const win=window.open('','_blank');if(!win)throw new Error('El navegador bloqueó la impresión: habilitá ventanas emergentes o exportá SVG');win.document.write(explodedPrintHtml(drawing));win.document.close();win.focus();setTimeout(()=>{if(!win.closed){try{win.print();}catch(error){setStatus('No se pudo imprimir; exportá las hojas SVG.',true);}}},300);},
+  }).catch(error=>setStatus(error.message,true));
+});
+
 byId('manufacturingBtn').addEventListener('click', () => {
   const snapshot=structuredClone(projectSnapshot());
   const signatureOf=value=>JSON.stringify({...value,manufacturing:undefined});
@@ -1491,7 +1513,7 @@ byId('helpModal').addEventListener('click', (event) => event.target.id === 'help
 const safeName = (text, fallback) => (text || fallback).replace(/[^\w-]+/g, '_');
 // Historial de documento completo: estructura, instancias y operaciones, con un paso por gesto.
 function sameProjectSnapshot(old,next) {
-  return old.parts.length===next.parts.length&&old.parts.every((p,i)=>p.id===next.parts[i].id&&p.part===next.parts[i].part)&&old.instances===next.instances&&old.assembly===next.assembly&&old.mates===next.mates&&old.simulation===next.simulation&&old.manufacturing===next.manufacturing&&old.furnitureAssemblies===next.furnitureAssemblies;
+  return old.parts.length===next.parts.length&&old.parts.every((p,i)=>p.id===next.parts[i].id&&p.part===next.parts[i].part)&&old.instances===next.instances&&old.assembly===next.assembly&&old.mates===next.mates&&old.simulation===next.simulation&&old.manufacturing===next.manufacturing&&old.furnitureAssemblies===next.furnitureAssemblies&&old.explodedViews===next.explodedViews;
 }
 function scheduleJournal() {
   if(restoringJournal)return;
