@@ -324,6 +324,9 @@ function buildGear(rep, solid, feature, params, forDrawing = false) {
   const spec = gearSpec(feature, params);
   if (forDrawing) spec.twist = 0;
   const work = workPlane(rep, feature, params);
+  const [x, y] = [evaluate(feature.x, params), evaluate(feature.y, params)];
+  const { origin, xDir, yDir } = work.frame;
+  const center = origin.map((value, k) => value + x * xDir[k] + y * yDir[k]);
   const outline = gearOutline(spec, { flankSteps: forDrawing ? 3 : spec.z > 40 ? 6 : 8 });
   let pen = rep.draw(outline[0]);
   outline.slice(1).forEach((point) => (pen = pen.lineTo(point)));
@@ -336,12 +339,15 @@ function buildGear(rep, solid, feature, params, forDrawing = false) {
   }
   if (spec.bore > 0) profile = profile.cut(rep.drawCircle(spec.bore / 2));
   const place = (drawing, length, twist = 0) => {
-    const moved = drawing.translate(evaluate(feature.x, params), evaluate(feature.y, params));
+    const moved = drawing.translate(x, y);
     const sketch = onPlane(moved, work);
-    const shape = sketch.extrude(length, twist ? { twistAngle: twist } : undefined);
-    sketch.delete?.();
-    moved.delete?.();
-    return feature.reverse ? moveAlong(shape, work.frame.normal, -length) : shape;
+    try {
+      const shape = sketch.extrude(length, twist ? { twistAngle: twist, origin: center } : undefined);
+      return feature.reverse ? moveAlong(shape, work.frame.normal, -length) : shape;
+    } finally {
+      sketch.delete?.();
+      moved.delete?.();
+    }
   };
   let gear = place(profile, spec.width, spec.twist);
   profile.delete?.();

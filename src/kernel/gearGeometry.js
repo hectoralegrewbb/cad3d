@@ -2,7 +2,7 @@ import { evaluate } from '../core/expression.js';
 import { planeFrame } from './planes.js';
 import { featureTurn, turnPoint, turnVector } from './turn.js';
 
-// Engranaje recto de evolvente (ISO 53 / DIN 867): datos y contorno 2D puros. Unidades mm y grados.
+// Engranaje de evolvente (ISO 53 / DIN 867): datos y contorno 2D puros. Unidades mm y grados.
 export const defaultGearFeature = () => ({ plane: 'XY', offset: 0, x: 0, y: 0, m: 2, z: 20, alpha: 20, shift: 0, width: 10, bore: 8, hub: 0, hubWidth: 0, helix: 0, phase: 0, reverse: false, backlash:0, addendum:1, dedendum:1.25 });
 
 const inv = (angle) => Math.tan(angle) - angle;
@@ -23,7 +23,7 @@ export function gearSpec(feature, params) {
   if (!(z >= 6 && z <= 200)) throw new Error('Cantidad de dientes entre 6 y 200');
   if (!(alpha > 0 && alpha < (35 * Math.PI) / 180)) throw new Error('Ángulo de presión entre 0° y 35°');
   if (!(width > 0)) throw new Error('El ancho debe ser mayor que 0');
-  if (Math.abs(helix) >= 45) throw new Error('El ángulo de hélice debe ser menor que 45°');
+  if (Math.abs(helix) >= 90) throw new Error('El ángulo de hélice debe estar entre −90° y 90° (sin incluir los extremos)');
   const backlash=num(feature.backlash??0),addendum=num(feature.addendum??1),dedendum=num(feature.dedendum??1.25);
   if(![backlash,addendum,dedendum].every(Number.isFinite)||backlash<0||addendum<.2||addendum>2.5||dedendum<.2||dedendum>3)throw new Error('Juego ≥0; coeficientes de cabeza/pie entre 0,2 y 2,5/3.');
   const rp = (m * z) / 2;
@@ -42,6 +42,10 @@ export function gearSpec(feature, params) {
   if (bore < 0 || bore >= 2 * rf - 1) throw new Error('El agujero debe ser menor que el diámetro de pie');
   if (hub > 0 && !(hub > bore && hub < 2 * rf)) throw new Error('El cubo debe estar entre el agujero y el Ø de pie');
   const twist = helix ? (width * Math.tan((helix * Math.PI) / 180) * 180) / (Math.PI * rp) : 0;
+  // Sólo el rango nuevo tiene este presupuesto. Se conservan las geometrías ya admitidas.
+  if (Math.abs(helix) >= 45 && Math.abs(twist) > 360) {
+    throw new Error('La hélice gira más de 360° a lo ancho de la cara. Reducí el ancho o el ángulo de hélice');
+  }
   return {
     m, z, alpha, shift, backlash,addendum,dedendum,thickness,width, bore, hub, hubWidth, helix, twist, rp, rb, ra, rf, flankAngle, tipAngle,
     pitchDiameter: 2 * rp, outsideDiameter: 2 * ra, rootDiameter: 2 * rf, baseDiameter: 2 * rb,
