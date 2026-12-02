@@ -1,6 +1,6 @@
 import { constraintPanel } from './constraintPanel.js';
 import { entityDefaults, entityLabels, featureLabels, planeLabels, selectorKinds } from '../core/partModel.js';
-import { centerDistance, gearSpec, gearToothMeasure } from '../kernel/gearGeometry.js';
+import { bevelPairAngles, centerDistance, gearSpec, gearToothMeasure, isBevelGear } from '../kernel/gearGeometry.js';
 import { chainLayout, chainTable, sprocketGeometry } from '../core/sprocket.js';
 import { evaluate } from '../core/expression.js';
 import { offsetEntity } from '../core/entityOps.js';
@@ -27,7 +27,7 @@ export class PropertiesPanel {
       this.root.replaceChildren(el('h3', { text: 'Propiedades' }), el('p', { class: 'muted', text: 'Elegí una operación del árbol.' }));
       return;
     }
-    const num = (label, key, unit) => field(label, exprInput(feature[key]??({backlash:0,addendum:1,dedendum:1.25}[key]), params, (value) => this.h.onUpdate(feature.id, { [key]: value }), { unit }));
+    const num = (label, key, unit) => field(label, exprInput(feature[key]??({backlash:0,addendum:1,dedendum:1.25,coneAngle:45}[key]), params, (value) => this.h.onUpdate(feature.id, { [key]: value }), { unit }));
     const content = [el('h3', { text: featureLabels[feature.type] })];
     const result = results[feature.id];
     if (result?.status === 'error') content.push(el('div', { class: 'alert', text: result.error }));
@@ -121,6 +121,7 @@ export class PropertiesPanel {
         content.push(num('Diámetro','diameter','mm'),num('Centro X','x','mm'),num('Centro Y','y','mm'),num('Centro Z','z','mm'),field('Operación',selectInput(modeOptions.slice(0,2),feature.mode??'add',v=>this.h.onUpdate(feature.id,{mode:v}))),this.turnSection(feature,params));
         break;
       case 'gear': {
+        const bevel = isBevelGear(feature);
         let spec = null;
         let problem = null;
         try {
@@ -132,6 +133,8 @@ export class PropertiesPanel {
         this.matingTeeth = this.matingTeeth ?? {};
         const mate = this.matingTeeth[feature.id] ?? '30';
         content.push(
+          field('Tipo de engranaje', selectInput([['cylindrical', 'Cilíndrico'], ['bevel', 'Cónico recto']],
+            bevel ? 'bevel' : 'cylindrical', gearForm => this.h.onUpdate(feature.id, { gearForm }))),
           field('Plano de partida', selectInput(planeOptions, feature.plane, (value) => this.h.onUpdate(feature.id, { plane: value }))),
           num('Desplazamiento del plano', 'offset', 'mm'),
           this.rotationSection(feature, params),
@@ -145,16 +148,21 @@ export class PropertiesPanel {
           num('Desplazamiento de perfil (x)', 'shift', ''),
           num('Reducción de espesor en primitivo (juego por rueda)','backlash','mm'),
           num('Coeficiente de cabeza','addendum','×m'),num('Coeficiente de pie','dedendum','×m'),
-          num('Ángulo de hélice (0 = recto)', 'helix', '°'),
-          el('p', { class: 'muted', text: 'Usá 0° para dentado recto. El signo invierte la hélice. Desde ±45°, el giro del diente a lo ancho de la cara admite hasta una vuelta.' }),
+          ...(bevel ? [
+            num('Ángulo del cono primitivo', 'coneAngle', '°'),
+            el('p', { class: 'muted', text: 'El ángulo se mide desde el eje de la rueda hasta la generatriz del cono. El módulo se indica en el extremo mayor.' }),
+          ] : [
+            num('Ángulo de hélice (0 = recto)', 'helix', '°'),
+            el('p', { class: 'muted', text: 'Usá 0° para dentado recto. El signo invierte la hélice. Desde ±45°, el giro del diente a lo ancho de la cara admite hasta una vuelta.' }),
+          ]),
           num('Giro del dentado (fase)', 'phase', '°'),
           section('Cuerpo'),
-          num('Ancho de cara', 'width', 'mm'),
+          num(bevel ? 'Ancho de cara sobre el cono' : 'Ancho de cara', 'width', 'mm'),
           num('Ø agujero', 'bore', 'mm'),
           num('Ø cubo (0 = sin cubo)', 'hub', 'mm'),
           num('Largo del cubo', 'hubWidth', 'mm'),
           checkInput(feature.reverse, (value) => this.h.onUpdate(feature.id, { reverse: value }), 'Invertir sentido (hacia atrás de la normal)'),
-          problem ? el('div', { class: 'alert soft', text: problem }) : el('p', { class: 'muted', text: `Ø primitivo ${fmt(spec.pitchDiameter)} · Ø exterior ${fmt(spec.outsideDiameter)} · Ø pie ${fmt(spec.rootDiameter)} · Ø base ${fmt(spec.baseDiameter)} mm` }),
+          problem ? el('div', { class: 'alert soft', text: problem }) : el('p', { class: 'muted', text: `Ø primitivo ${fmt(spec.pitchDiameter)} · Ø exterior ${fmt(spec.outsideDiameter)} · Ø pie ${fmt(spec.rootDiameter)} · Ø base ${fmt(spec.baseDiameter)} mm${bevel ? ` · espesor axial ${fmt(spec.axialWidth)} mm` : ''}` }),
         );
         if(spec){
           this.gearMeasures??={};const measure=this.gearMeasures[feature.id]??{diameter:spec.pitchDiameter,teeth:1};let values,error;
@@ -162,7 +170,8 @@ export class PropertiesPanel {
           content.push(section('Medición teórica del dentado'),field('Diámetro de medición (mm)',textInput(String(measure.diameter),v=>{this.gearMeasures[feature.id]={...measure,diameter:Number(v.replace(',','.'))};this.render(part,params,results,feature,picking);})),field('Salto de dientes',textInput(String(measure.teeth),v=>{this.gearMeasures[feature.id]={...measure,teeth:Number(v)};this.render(part,params,results,feature,picking);})),error?el('p',{class:'err-block',text:error}):el('p',{class:'hint-block',text:`Ángulo de paso ${fmt(values.pitchAngle)}° · diente ${fmt(values.toothAngle)}° · hueco ${fmt(values.gapAngle)}°\nEspesor: arco ${fmt(values.toothArc)} / cuerda ${fmt(values.toothChord)} mm\nHueco: arco ${fmt(values.gapArc)} / cuerda ${fmt(values.gapChord)} mm\nEntre dientes: arco ${fmt(values.stepArc)} / cuerda ${fmt(values.stepChord)} mm · presión local ${fmt(values.localPressureAngle)}°`,style:'white-space:pre-line'}),el('p',{class:'muted',text:'Medidas teóricas de evolvente. La reducción de espesor se aplica a esta rueda; el juego del par depende de ambas ruedas y sus centros.'}));
         }
         if(spec)content.push(button('Ver círculos y medición en el modelo',()=>this.h.onGearMeasure?.(feature.id,this.gearMeasures?.[feature.id]??{diameter:spec.pitchDiameter,teeth:1})),button('Ocultar referencias',()=>this.h.onGearMeasure?.(null)));
-        if (spec) {
+        if (spec?.bevel) content.push(...this.bevelMateControls(feature, spec));
+        if (spec && !bevel) {
           const z2 = Number(String(mate).replace(',', '.'));
           content.push(
             section('Distancia entre centros'),
@@ -500,6 +509,30 @@ export class PropertiesPanel {
       field('Ubicación respecto del piñón', selectInput([['0', '+X del plano (derecha)'], ['180', '−X del plano (izquierda)'], ['90', '+Y del plano (arriba)'], ['270', '−Y del plano (abajo)']], cfg.theta, (value) => { cfg.theta = value; })),
       el('button', { class: 'btn', onClick: () => this.h.onAddGearMate?.(feature.id, { kind: cfg.kind, teeth, thetaDeg: Number(cfg.theta) }) }, rack ? `Agregar cremallera (${teeth} dientes)` : `Agregar par engranado (${teeth} dientes)`),
       el('p', { class: 'muted', text: 'Crea la pieza a la distancia correcta, con los dientes entrelazados, y en ⚡ Acciones el giro del piñón + el seguimiento enlazado (engranaje externo o avance por paso).' }),
+    ];
+  }
+
+  bevelMateControls(feature, spec) {
+    this.bevelMateConfig ??= {};
+    const cfg = this.bevelMateConfig[feature.id] ??= { teeth: String(spec.z), angle: '90', theta: '0' };
+    const teeth = Number(cfg.teeth.replace(',', '.'));
+    const shaftAngle = Number(cfg.angle.replace(',', '.'));
+    const edit = key => value => { cfg[key] = value; this.h.onRefresh?.(); };
+    let angles, error;
+    try { angles = bevelPairAngles(spec.z, teeth, shaftAngle); }
+    catch (problem) { error = problem.message; }
+    const add = button('Agregar par cónico', () => this.h.onAddGearMate?.(feature.id, {
+      kind: 'gear', teeth, shaftAngle, thetaDeg: Number(cfg.theta),
+    }));
+    add.disabled = !angles;
+    return [
+      section('Par de ejes concurrentes'),
+      field('Dientes de la rueda conjugada', textInput(cfg.teeth, edit('teeth'))),
+      field('Ángulo entre ejes (°)', textInput(cfg.angle, edit('angle'))),
+      field('Lado de la rueda conjugada', selectInput([['0', '+X'], ['180', '−X'], ['90', '+Y'], ['270', '−Y']], cfg.theta, value => { cfg.theta = value; })),
+      el('p', { class: error ? 'err-block' : 'hint-block', text: error
+        ?? `Conos calculados ${angles.map(angle => angle.toFixed(2).replace('.', ',') + '°').join(' y ')}. Al agregar el par se ajusta el cono de la primera rueda.` }),
+      add,
     ];
   }
 

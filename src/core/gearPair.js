@@ -1,8 +1,8 @@
 // Pares engranados: dado un engranaje (piñón) de la pieza, calcula el engranaje conjugado o la cremallera ya ubicados a la distancia
 // correcta y con los dientes entrelazados, más las acciones de giro enlazadas. Puro: sin DOM ni kernel (usa la geometría del engranaje).
 import { evaluate } from './expression.js';
-import { centerDistance, gearFeatureSpecs, gearSpec } from '../kernel/gearGeometry.js';
-import { planeFrame } from '../kernel/planes.js';
+import { bevelPairAngles, centerDistance, gearFeatureSpecs, gearSpec, isBevelGear } from '../kernel/gearGeometry.js';
+import { planeFrame, rotateVector } from '../kernel/planes.js';
 import { featureTurn, turnVector } from '../kernel/turn.js';
 import { commands } from './commands.js';
 import { sceneFields, sceneOf, sceneOps } from './scene.js';
@@ -33,7 +33,43 @@ const COPY_SKIP = new Set(['id', 'type', 'name', 'suppressed']);
 
 // Engranaje conjugado: mismo plano, módulo, ancho y ángulo de presión; hélice opuesta; centro a `thetaDeg` a distancia de centros.
 // Devuelve el parche de campos para commands.addFeature(state, 'gear', patch).
-export function matingGearFeature(feature, params, { teeth, thetaDeg = 0 }) {
+const dot = (a, b) => a.reduce((sum, value, k) => sum + value * b[k], 0);
+const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+const deg = radians => radians * 180 / Math.PI;
+const directionAngle = (a, b, normal) => deg(Math.atan2(dot(cross(a, b), normal), dot(a, b)));
+
+function matingBevelFeature(feature, params, teeth, thetaDeg, shaftAngle) {
+  const values = gearSpec(feature, params);
+  const [coneAngle, mateConeAngle] = bevelPairAngles(values.z, teeth, shaftAngle);
+  const pinion = gearFeatureSpecs({ features: [{ ...feature, coneAngle }] }, params)[0];
+  if (!pinion) throw new Error('Verificá el ancho de cara y el agujero para el ángulo calculado del cono');
+  const radial = rotateVector(pinion.xDir, pinion.vector, thetaDeg - evaluate(feature.phase ?? 0, params));
+  const outward = pinion.inward.map(v => -v);
+  const cos = Math.cos(rad(shaftAngle)), sin = Math.sin(rad(shaftAngle));
+  const axis = outward.map((v, k) => -(v * cos + radial[k] * sin));
+  const contact = outward.map((v, k) => v * sin - radial[k] * cos);
+  const apex = pinion.center.map((v, k) => v + pinion.inward[k] * pinion.apexDistance);
+  const position = (values.m * teeth / 2) / Math.tan(rad(mateConeAngle));
+  const move = apex.map((v, k) => v - axis[k] * position);
+  const xyLength = Math.hypot(axis[0], axis[1]);
+  const rotAxis = xyLength < 1e-10 ? [1, 0, 0] : [-axis[1] / xyLength, axis[0] / xyLength, 0];
+  const angle = deg(Math.atan2(xyLength, axis[2]));
+  const xDirection = rotateVector([1, 0, 0], rotAxis, angle);
+  const phase = directionAngle(xDirection, contact, axis)
+    + directionAngle(pinion.xDir, radial, pinion.inward) * pinion.z / teeth - 180 / teeth;
+  const patch = {
+    ...feature, gearForm: 'bevel', coneAngle: mateConeAngle, plane: 'XY', offset: 0, x: 0, y: 0, reverse: false, rot: undefined,
+    z: teeth, helix: 0, phase, shift: 0, hub: 0, hubWidth: 0, bore: 0, move,
+    turn: { axis: 'custom', vx: rotAxis[0], vy: rotAxis[1], vz: rotAxis[2], angle, px: 0, py: 0, pz: 0 },
+  };
+  const mate = gearSpec(patch, params);
+  patch.bore = Math.min(pinion.bore, Math.max(0, 2 * mate.rf * mate.scale - 2));
+  COPY_SKIP.forEach(key => delete patch[key]);
+  return patch;
+}
+
+export function matingGearFeature(feature, params, { teeth, thetaDeg = 0, shaftAngle = 90 }) {
+  if (isBevelGear(feature)) return matingBevelFeature(feature, params, Math.round(teeth), thetaDeg, shaftAngle);
   const spec = gearSpec(feature, params);
   const z2 = Math.round(teeth);
   const d = centerDistance(spec.m, spec.z, z2);
@@ -107,9 +143,15 @@ export function addGearMate(state, gearId, params, opts = {}) {
   const spec = gearSpec(feature, params);
   let next = state;
   let mateId;
+  if (spec.bevel && kind === 'rack') throw new Error('Para un cónico recto, elegí otra rueda cónica');
+  const shaftAngle = opts.shaftAngle ?? 90;
   if (kind === 'gear') {
-    const patch = matingGearFeature(feature, params, { teeth, thetaDeg });
-    next = commands.addFeature(next, 'gear', patch);
+    const patch = matingGearFeature(feature, params, { teeth, thetaDeg, shaftAngle });
+    if (spec.bevel) {
+      const [coneAngle] = bevelPairAngles(spec.z, teeth, shaftAngle);
+      next = commands.updateFeature(next, gearId, { coneAngle });
+    }
+    next = commands.addFeature(next, 'gear', spec.bevel ? { ...patch, bevelMate: true } : patch);
     mateId = next.features[next.features.length - 1].id;
   } else {
     const rack = rackOutline(feature, params, { teeth, baseHeight: Number(opts.rackBase) || 12, thetaDeg });
@@ -128,16 +170,20 @@ export function addGearMate(state, gearId, params, opts = {}) {
   let scene = sceneOf(next);
   let master = scene.actions.find((action) => action.kind === 'rotate' && action.targets?.length === 1 && action.targets[0] === gearId && action.mode !== 'follow');
   let pinionAction = master?.id;
+  const pinionAxis = spec.bevel ? gear.inward : gear.vector;
   if (!master) {
-    const made = sceneOps.addAction(scene, 'rotate', { name: 'Giro del piñón', targets: [gearId], axis: gear.vector, pivot: gear.center.map(round3), mode: 'continuous', rpm: Number(opts.rpm) || 60 });
+    const made = sceneOps.addAction(scene, 'rotate', { name: 'Giro del piñón', targets: [gearId], axis: pinionAxis, pivot: gear.center.map(round3), mode: 'continuous', rpm: Number(opts.rpm) || 60 });
     scene = made.scene;
     pinionAction = made.id;
+  }
+  if (master && spec.bevel) {
+    scene = sceneOps.updateAction(scene, pinionAction, { axis: pinionAxis, pivot: gear.center.map(round3) });
   }
   let link;
   let follower;
   if (kind === 'gear') {
     link = { master: pinionAction, type: 'engranaje', a: spec.z, b: teeth, ratio: 1, eff: 0.95, inertia: 0, pitch: 100 };
-    follower = { name: 'Giro del engranaje conjugado', targets: [mateId], axis: mateGear.vector, pivot: mateGear.center.map(round3), mode: 'follow', link };
+    follower = { name: 'Giro del engranaje conjugado', targets: [mateId], axis: spec.bevel ? mateGear.inward : mateGear.vector, pivot: mateGear.center.map(round3), mode: 'follow', link };
   } else {
     const frame = planeFrame(null, feature, params);
     const turn = featureTurn(feature, params);

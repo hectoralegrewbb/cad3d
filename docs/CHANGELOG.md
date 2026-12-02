@@ -1,3 +1,7 @@
+## 0.13.0 — Engranajes cónicos rectos
+
+Se incorpora la opción Cónico recto, con cono primitivo editable, dentado 3D, agujero, cubo y par conjugado para ejes que se intersectan. El plano indica el ángulo del cono y las acciones vinculadas simulan el giro del par. El modelo usa una aproximación de conicidad y holgura para diseño y prototipado.
+
 ## 0.12.1 — Engranajes de hélice pronunciada
 
 Se admiten ángulos de hélice de ±45° y superiores en valor absoluto. Para el rango nuevo, el giro a lo ancho de la cara admite hasta una vuelta. El barrido se centra en el eje del engranaje aunque el centro se desplace sobre el plano de trabajo.
