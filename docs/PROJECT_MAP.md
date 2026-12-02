@@ -1,3 +1,12 @@
+## APIs adicionales 0.12.0
+
+| Archivo | API pública | Consumidores |
+|---|---|---|
+| `src/core/assemblyGroups.js` | Validación de grupos, posición mundial de puntos, movimiento, remapeo y limpieza de escena | Modelo y validación de proyecto, panel |
+| `src/core/projectModel.js` | Agregar plantillas, duplicar, mover y eliminar subconjuntos, y alinear puntos | App, pruebas |
+| `src/data/library/industrialAssemblies.js` | `industrialAssemblyItems` | Biblioteca, pruebas |
+| `src/ui/assemblyGroupsPanel.js` | `AssemblyGroupsPanel` | Panel de conjunto |
+
 ## APIs adicionales0.10.0
 
 | Archivo | Exporta | Consume / consumidores |

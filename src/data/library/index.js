@@ -13,3 +13,5 @@ import { motionItems } from './motion.js';
 export const libraryItems = [...fasteners, ...bearingItems, ...transmissionItems, ...structureItems, ...hopperItems, ...fluidItems, ...machineItems, ...electricalItems, ...mechanismItems, ...motionItems];
 
 export const libraryCategories = [...new Set(libraryItems.map((entry) => entry.category))];
+
+export { industrialAssemblyItems } from './industrialAssemblies.js';

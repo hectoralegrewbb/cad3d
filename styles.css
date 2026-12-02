@@ -326,3 +326,18 @@ button:focus-visible,summary:focus-visible,[tabindex]:focus-visible { outline:2p
 .exploded-modal button:disabled { opacity:.5; }
 @media(min-width:1024px) { .exploded-content { grid-template-columns:minmax(0,1fr) minmax(16rem,24rem); } }
 @media(max-width:767px) { .exploded-modal { padding:.75rem; }.exploded-modal input,.exploded-modal select,.exploded-modal button,.exploded-list summary { min-height:2.75rem;font-size:1rem; } }
+
+.industrial-assembly { display: grid; gap: .5rem; }
+.industrial-assembly h4,.industrial-assembly h5 { margin: .3rem 0; }
+.assembly-group { min-width: 0; border: 1px solid var(--line); border-radius: .45rem; padding: .45rem; }
+.assembly-group summary { cursor: pointer; padding-block: .35rem; overflow-wrap: anywhere; }
+.assembly-group-fields,.assembly-group-members { display: grid; gap: .35rem; min-width: 0; }
+.assembly-group-fields .field { min-width: 0; }
+.assembly-group-fields :is(input,select) { width: 100%; min-width: 0; }
+.assembly-group-fields input[type=number] { font: inherit; color: var(--text); background: var(--bg); border: 1px solid var(--line); border-radius: .3rem; padding: .35rem; }
+.assembly-group-fields .row-wrap span,.assembly-group-members { overflow-wrap: anywhere; }
+.industrial-assembly :is(.btn,summary):focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
+@media (max-width: 767px) {
+  .industrial-assembly :is(.btn,input,select,summary) { min-height: 2.75rem; }
+  .industrial-assembly input[type=checkbox] { width: auto; }
+}

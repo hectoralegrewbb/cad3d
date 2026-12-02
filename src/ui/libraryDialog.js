@@ -56,9 +56,9 @@ export function openLibraryDialog(items, { onAdd }) {
         ...(entry.ask ?? []).map((question) => field(question.label, textInput(String(state.args[question.name]), (value) => { state.args[question.name] = value; }))),
         el('div', { class: 'row-wrap' }, button('Agregar al proyecto', () => add(entry), { active: true }), button('Cerrar', close)),
       );
-    } else detail.append(el('p', { class: 'muted', text: 'Elegí una pieza de la lista (doble clic la agrega con sus valores por defecto). Todas se pueden editar después: son operaciones paramétricas.' }));
+    } else detail.append(el('p', { class: 'muted', text: 'Elegí una pieza de la lista (doble clic la agrega con sus valores por defecto). Las piezas y estaciones se pueden editar después de agregarlas.' }));
     body.replaceChildren(
-      el('h3', { text: `Biblioteca de piezas · ${items.length} piezas` }),
+      el('h3', { text: `Biblioteca · ${items.length} modelos` }),
       el('div', { class: 'library-layout' },
         el('div', { class: 'library-cats' }, ...['Todas', ...categories].map((name) => el('button', { type: 'button', class: `library-cat${state.category === name ? ' selected' : ''}`, onClick: () => { state.category = name; state.selected = null; render(false); } },
           `${name} `, el('span', { class: 'muted', text: String(name === 'Todas' ? items.length : items.filter((entry) => entry.category === name).length) })))),
