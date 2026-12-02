@@ -1,3 +1,4 @@
+import { buildBevelGear } from './bevelGear.js';
 import { closedSketchProfiles, validateSketchPolyline } from '../core/sketchEditing.js';
 import {sphereSpec} from './sphereGeometry.js';
 import { solveSketchConstraints } from '../core/sketchConstraints.js';
@@ -327,11 +328,20 @@ function buildGear(rep, solid, feature, params, forDrawing = false) {
   const [x, y] = [evaluate(feature.x, params), evaluate(feature.y, params)];
   const { origin, xDir, yDir } = work.frame;
   const center = origin.map((value, k) => value + x * xDir[k] + y * yDir[k]);
+  const phase = evaluate(feature.phase ?? 0, params) || 0;
+  if (spec.bevel) {
+    const bevel = shifted(buildBevelGear(rep, spec, work.frame, center, phase, feature.reverse), feature, params);
+    // Dos ruedas siguen siendo cuerpos independientes aunque el dentado aproximado interfiera.
+    if (solid && feature.bevelMate === true) {
+      lastTool = { tool: bevel.clone(), mode: 'add' };
+      return rep.makeCompound([solid, bevel]);
+    }
+    return combine(solid, bevel, 'add');
+  }
   const outline = gearOutline(spec, { flankSteps: forDrawing ? 3 : spec.z > 40 ? 6 : 8 });
   let pen = rep.draw(outline[0]);
   outline.slice(1).forEach((point) => (pen = pen.lineTo(point)));
   let profile = pen.close();
-  const phase = evaluate(feature.phase ?? 0, params) || 0;
   if (phase) {
     const turned = profile.rotate(phase, [0, 0]);
     profile.delete?.();

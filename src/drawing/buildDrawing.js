@@ -45,7 +45,7 @@ export function buildDrawing(rep, fullShape, part, { mass: massOverride = null, 
   const shape = hasRealThread ? (buildPart(rep, part, { forDrawing: true }).shape ?? fullShape) : fullShape;
   const drawing = { ...defaultDrawing(), ...(part.drawing ?? {}) };
   // Datos de cada engranaje como notas del plano (Ø primitivo, exterior, pie).
-  const gearNotes = gearFeatureSpecs(part, evaluateParams(part.params).values).map((gear) => `Engranaje ${gear.label} · Ø primitivo ${fmtNote(gear.pitchDiameter)} · Ø exterior ${fmtNote(gear.outsideDiameter)} · Ø pie ${fmtNote(gear.rootDiameter)}${gear.helix ? ` · hélice ${gear.helix}°` : ''}`);
+  const gearNotes = gearFeatureSpecs(part, evaluateParams(part.params).values).map((gear) => `Engranaje ${gear.label} · Ø primitivo ${fmtNote(gear.pitchDiameter)} · Ø exterior ${fmtNote(gear.outsideDiameter)} · Ø pie ${fmtNote(gear.rootDiameter)}${gear.bevel ? ` · cónico recto · cono primitivo ${fmtNote(gear.coneAngle)}°` : gear.helix ? ` · hélice ${gear.helix}°` : ''}`);
   if (gearNotes.length) drawing.notes = [...gearNotes, ...(drawing.notes ?? [])];
   // Ruedas de cadena: designación ASA/ANSI (o ISO), paso, dientes y datos de la rueda como notas del plano.
   const sprockets3d = sprocketFeatureSpecs(part, evaluateParams(part.params).values);

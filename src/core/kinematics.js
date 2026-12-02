@@ -56,7 +56,7 @@ export function findLinks(gears, { axisTolerance = 0.9995 } = {}) {
     for (let j = i + 1; j < gears.length; j += 1) {
       const a = gears[i];
       const b = gears[j];
-      if (a.instance === b.instance) continue;
+      if (a.instance === b.instance || a.bevel || b.bevel) continue;
       const parallel = Math.abs(dot(a.vector, b.vector));
       if (parallel < axisTolerance) continue;
       const delta = sub(b.center, a.center);

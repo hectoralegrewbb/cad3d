@@ -1,3 +1,11 @@
+## Engranajes cónicos rectos
+
+En **Pieza → Engranaje → Tipo de engranaje**, elegí **Cónico recto**. Indicá el ángulo del cono primitivo de la rueda, el módulo en el extremo mayor y el ancho de cara medido sobre el cono. El agujero atraviesa el dentado y el cubo se ubica del lado de la cara ancha.
+
+En **Par de ejes concurrentes**, indicá los dientes de la rueda conjugada, el ángulo entre ejes y el lado. **Agregar par cónico** calcula los dos conos, ajusta la primera rueda y coloca la segunda con vértice común. Se agregan acciones enlazadas para previsualizar el giro. Los ejes se intersectan, como en un par 1:1 de 90° con dos conos de 45°.
+
+El dentado se modela por secciones de evolvente aproximadas sobre un cono, con una reducción geométrica del espesor de diente de 0,12 módulos por rueda. Esta geometría está destinada a visualización y prototipos. El plano registra el ángulo y el STEP/STL contiene la geometría 3D. Las dos ruedas se guardan como cuerpos separados. El cónico y la posición del par quedan en el proyecto y en el autoguardado local. Se eliminan desde el árbol de operaciones. La comprobación por poses muestreadas sirve para identificar interferencia geométrica en esas poses.
+
 ## Engranajes helicoidales de 45° y más
 
 En **Pieza → Engranaje → Dentado → Ángulo de hélice**, ingresá 45°, 60° u otro valor entre −90° y 90° sin incluir los extremos. Invertí el signo para cambiar el sentido. Desde 45° en valor absoluto, el giro total entre las caras admite hasta 360°. Si lo supera, reducí el ancho de cara o el ángulo. El modelo 3D y el STEP conservan el dentado helicoidal. El plano de taller sigue mostrando la proyección simplificada con el ángulo en el rótulo.
