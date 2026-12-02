@@ -101,6 +101,11 @@ table.bom { width:100%; border-collapse:collapse; font-size:11px; } table.bom th
 
 .modal-overlay { position: fixed; inset: 0; background: rgba(8, 11, 16, 0.6); display: flex; align-items: center; justify-content: center; z-index: 50; }
 .modal { background: #1d222b; border: 1px solid #3b4658; border-radius: 10px; padding: 16px 18px; max-height: 90vh; overflow: auto; width: min(520px, 94vw); display: flex; flex-direction: column; gap: 8px; font-size: 13px; }
+.step-import-dialog { box-sizing: border-box; margin: auto; }
+.step-import-dialog .btn { min-height: 2.75rem; }
+.step-import-dialog .btn:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
+.step-import-dialog:not([open]) { display: none; }
+.step-import-dialog::backdrop { background: rgba(8, 11, 16, 0.6); }
 .modal h3 { margin: 0; font-size: 15px; word-break: break-all; }
 .import-layers { display: flex; flex-direction: column; gap: 2px; max-height: 210px; overflow: auto; border: 1px solid #3b4658; border-radius: 6px; padding: 6px; }
 .import-preview { width: 100%; height: 190px; background: #151a21; border: 1px solid #3b4658; border-radius: 6px; }

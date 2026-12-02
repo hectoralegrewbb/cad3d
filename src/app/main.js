@@ -1,3 +1,5 @@
+import { chooseStepImport } from '../ui/stepImportDialog.js';
+import { FILE_LIMIT } from '../core/validation.js';
 import {openExplodedViewPanel} from '../ui/explodedViewPanel.js';
 import {createExplodedPreview} from '../viewer/explodedPreview.js';
 import {explodedSourceSignature,saveExplodedView,deleteExplodedView} from '../core/explodedView.js';
@@ -1573,17 +1575,72 @@ function requestStlImport() {
   if (scope !== 'part') return setStatus('Importar STL agrega una operación a la pieza: pasá a modo Pieza', true);
   byId('stlInput').click();
 }
-byId('importStepBtn').addEventListener('click',()=>{if(scope!=='part')return setStatus('Pasá a modo Pieza para importar STEP',true);byId('stepInput').click();});
-byId('stepInput').addEventListener('change',async event=>{
-  const file=event.target.files[0];event.target.value='';if(!file)return;
+let stepRequest = 0;
+byId('importStepBtn').addEventListener('click', () => byId('stepInput').click());
+byId('stepInput').addEventListener('change', async event => {
+  const file = event.target.files[0];
+  event.target.value = '';
+  if (!file) return;
+  const ticket = ++stepRequest;
+  const input = projectSnapshot();
+  const initialScope = scope;
+  const initialJournal = projectJournal.state;
+  const isCurrent = () => ticket === stepRequest && initialScope === scope && initialJournal === projectJournal.state
+    && input.activePartId === project.activePartId && sameProjectSnapshot(input, projectSnapshot());
+  const checkCurrent = () => {
+    if (!isCurrent()) throw new Error('El proyecto cambió durante la importación. Volvé a elegir el archivo');
+  };
   try {
-    if(file.size>100*1024*1024)throw new Error('El STEP supera 100 MiB');
-    setStatus('Importando STEP… Podés cancelar desde la barra de actividad.');
-    const result=await kernel.request('importStep',{buffer:await file.arrayBuffer()});
-    if(isSuperseded(result))return;
-    apply(state=>commands.addFeature(state,'step',{brep:result.brep,file:file.name}));
-    selectedId=store.state.features.at(-1).id;lastFit=false;renderPanels();
-  }catch(error){setStatus(`No se pudo importar STEP: ${error.message}`,true);}
+    if (file.size > FILE_LIMIT) throw new Error('El STEP supera 100 MiB');
+    const capacity = projects.MAX_PARTS - input.parts.length;
+    if (initialScope === 'asm' && !capacity) throw new Error('Liberá un cupo de pieza del proyecto y reintentá');
+    setStatus('Leyendo geometría STEP… Podés cancelar desde la barra de actividad.');
+    const buffer = await file.arrayBuffer();
+    checkCurrent();
+    if (initialScope === 'part') {
+      const result = await kernel.request('importStep', { buffer });
+      if (isSuperseded(result)) return;
+      checkCurrent();
+      const next = commands.addFeature(store.state, 'step', { brep: result.brep, file: file.name });
+      const candidate = projects.updatePart(input, input.activePartId, next);
+      if (new Blob([JSON.stringify(candidate, null, 1)]).size > FILE_LIMIT) throw new Error('El proyecto resultante supera el límite de guardado de 100 MiB');
+      apply(() => next);
+      selectedId = store.state.features.at(-1).id;
+      lastFit = false;
+      renderPanels();
+      return;
+    }
+    const summary = await kernel.request('importStep', { buffer, mode: 'inspect' });
+    if (isSuperseded(summary)) return;
+    checkCurrent();
+    const importMode = await chooseStepImport(file.name, summary, capacity);
+    if (!importMode) return setStatus('Importación STEP cancelada.');
+    checkCurrent();
+    setStatus('Preparando piezas STEP… Podés cancelar desde la barra de actividad.');
+    const result = await kernel.request('importStep', { buffer, mode: importMode, capacity });
+    if (isSuperseded(result)) return;
+    checkCurrent();
+    const name = file.name.replace(/\.st(?:e)?p$/i, '').trim().slice(0, 460) || 'Equipo STEP';
+    let next = input;
+    result.parts.forEach(({ brep, pos }, index) => {
+      const label = importMode === 'solids' ? `${name} · sólido ${index + 1}` : name;
+      const part = commands.addFeature(createPart(label), 'step', { brep, file: file.name });
+      next = projects.addPart(next, part);
+      next = projects.addInstance(next, next.activePartId, pos);
+    });
+    next = projects.setActivePart(next, input.activePartId);
+    const serialized = JSON.stringify(next, null, 1);
+    if (new Blob([serialized]).size > FILE_LIMIT) throw new Error('El proyecto resultante supera el límite de guardado de 100 MiB');
+    projects.parseProject(serialized);
+    stopParticles();
+    stopPreview();
+    project = next;
+    asmFitted = false;
+    afterProjectChange();
+    setStatus(`STEP agregado al conjunto · ${result.parts.length} pieza(s).`);
+  } catch (error) {
+    if (ticket === stepRequest) setStatus(`No se pudo importar STEP: ${error.message}`, true);
+  }
 });
 byId('importStlBtn').addEventListener('click', requestStlImport);
 // Propiedades físicas de lo que se ve (pieza o conjunto): mallas del visor + material de cada pieza.
