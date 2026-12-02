@@ -297,12 +297,12 @@ export function createKernelService(rep) {
     },
 
     // Reconstruye el ensamble. Devuelve instancias (sin formas), interferencias, lista de materiales y la malla de cada instancia.
-    buildAssembly({ project, withItems = true, sharedItems = false }) {
+    buildAssembly({ project, withItems = true, sharedItems = false, checkInterference = true }) {
       const previous = assembly;
       assembly = null;
       try {
         assemblyProject = project;
-        assembly = buildAssembly(rep, project);
+        assembly = buildAssembly(rep, project, { checkInterference });
       } catch (error) {
         previous?.instances.forEach((inst) => inst.shape?.delete?.());
         previous?.compound?.delete?.();
@@ -315,6 +315,7 @@ export function createKernelService(rep) {
       return {
         instances: instances.map(({ shape, mesh, ...inst }) => inst),
         interferences: rest.interferences,
+        interferencesChecked: checkInterference,
         bom: rest.bom,
         itemOfInstance: rest.itemOfInstance,
         totalMass: rest.totalMass,

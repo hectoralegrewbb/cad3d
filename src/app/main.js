@@ -66,7 +66,7 @@ import * as projects from '../core/projectModel.js';
 import { ProjectPanel } from '../ui/projectPanel.js';
 import { AssemblyPanel } from '../ui/assemblyPanel.js';
 import { templates } from '../data/templates.js';
-import { libraryItems } from '../data/library/index.js';
+import { industrialAssemblyItems, libraryItems } from '../data/library/index.js';
 import { openLibraryDialog } from '../ui/libraryDialog.js';
 import { openPropertiesDialog } from '../ui/propertiesDialog.js';
 import { materials as materialTable } from '../drawing/features3d.js';
@@ -97,6 +97,9 @@ let scope = 'part'; // 'part' (pieza activa) | 'asm' (conjunto)
 let project = projects.createProject(createPart('Pieza nueva'));
 let lastAssembly = null;
 let assemblyError = null;
+let automaticInterference = true;
+let checkingInterference = false;
+let lastInterferenceCheck = null;
 let asmTimer = null;
 const histories = {};
 const projectJournal = new DocumentStore(project, {historyLimit:100});
@@ -429,7 +432,8 @@ const sceneStaticIds = () => viewer.items.map((item) => item.id).filter((id) => 
 function setScene(reducer) {
   if (scope === 'asm') {
     const next = reducer(getScene());
-    project = { ...project, ...sceneFields(next) };
+    project = projects.cleanAssemblyGroups({ ...project, ...sceneFields(next) });
+    scheduleJournal();
     scheduleSave();
   } else {
     store.apply((state) => {
@@ -690,6 +694,12 @@ const particlePanel = new ParticlePanel(byId('particlePanel'), {
     await new Promise((resolve) => setTimeout(resolve, 30)); // deja pintar el aviso
     try {
       config=particleConfig(config);
+      if (scope === 'asm' && project.assemblyGroups?.length) {
+        await rebuildAssembly();
+        if (startSeq !== particleStartSeq) return;
+        if (!lastAssembly || lastAssembly.errors?.length) throw new Error('Revisá las piezas con error en Conjunto antes de iniciar');
+        await showAssembly(false);
+      }
       // Sin acciones y con un tornillo: se crea su giro (editable en ⚡ Acciones).
       const screw = scope === 'part' ? screwSpecs()[0] : null;
       if (screw && getScene().actions.length === 0) {
@@ -1515,7 +1525,8 @@ byId('helpModal').addEventListener('click', (event) => event.target.id === 'help
 const safeName = (text, fallback) => (text || fallback).replace(/[^\w-]+/g, '_');
 // Historial de documento completo: estructura, instancias y operaciones, con un paso por gesto.
 function sameProjectSnapshot(old,next) {
-  return old.parts.length===next.parts.length&&old.parts.every((p,i)=>p.id===next.parts[i].id&&p.part===next.parts[i].part)&&old.instances===next.instances&&old.assembly===next.assembly&&old.mates===next.mates&&old.simulation===next.simulation&&old.manufacturing===next.manufacturing&&old.furnitureAssemblies===next.furnitureAssemblies&&old.explodedViews===next.explodedViews;
+  return old.parts.length===next.parts.length&&old.parts.every((p,i)=>p.id===next.parts[i].id&&p.part===next.parts[i].part)&&old.instances===next.instances&&old.assembly===next.assembly&&old.mates===next.mates&&old.simulation===next.simulation&&old.manufacturing===next.manufacturing&&old.furnitureAssemblies===next.furnitureAssemblies&&old.explodedViews===next.explodedViews&&old.assemblyGroups===next.assemblyGroups
+    && ['actions', 'sensors', 'nozzles', 'feeders'].every(kind => old[kind] === next[kind]);
 }
 function scheduleJournal() {
   if(restoringJournal)return;
@@ -1665,16 +1676,34 @@ byId('propsBtn').addEventListener('click', () => {
   openPropertiesDialog({ title: scope === 'asm' ? 'Propiedades del conjunto' : `Propiedades: ${store.state.meta.name}`, items, frames, ...(scope === 'asm' ? {} : { material: store.state.meta.material ?? '', onMaterial: (material) => applyDoc((state) => commands.updateMeta(state, { material })) }) });
 });
 
-byId('libraryBtn').addEventListener('click', () => openLibraryDialog(libraryItems, {
-  onAdd: (entry, args) => {
-    try {
-      addProjectPart(entry.build(args));
-      setStatus(`«${entry.label}» agregada al proyecto`);
-    } catch (error) {
-      setStatus(error.message, true);
-    }
-  },
-}));
+function openProjectLibrary() {
+  openLibraryDialog([...industrialAssemblyItems, ...libraryItems], {
+    onAdd: async (entry, args) => {
+      try {
+        if (industrialAssemblyItems.includes(entry)) {
+          const input = projectSnapshot();
+          const build = entry.build(args);
+          let x = 0;
+          if (input.instances.length) {
+            setStatus('Buscando espacio para ubicar la estación…');
+            await rebuildAssembly({ checkInterference: scope === 'asm' && automaticInterference });
+            if (!sameProjectSnapshot(input, projectSnapshot()) || input.activePartId !== project.activePartId) throw new Error('El proyecto cambió. Volvé a elegir la estación.');
+            if (!lastAssembly || lastAssembly.errors?.length) throw new Error('Revisá la geometría del conjunto antes de ubicar la estación');
+            x = lastAssembly.instances.reduce((edge, instance) => Math.max(edge, instance.bounds[1][0]), 0) + 100;
+          }
+          const next = projects.appendAssemblyTemplate(input, build, [x, 0, 0]);
+          commitAssemblyGroups(next, `«${entry.label}» agregada al conjunto. Abrí Partículas para iniciar la simulación.`);
+          return;
+        }
+        addProjectPart(entry.build(args));
+        setStatus(`«${entry.label}» agregada al proyecto`);
+      } catch (error) {
+        setStatus(error.message, true);
+      }
+    },
+  });
+}
+byId('libraryBtn').addEventListener('click', openProjectLibrary);
 let stlReadController=null;
 byId('cancelReadBtn').addEventListener('click',()=>stlReadController?.abort());
 byId('stlInput').addEventListener('change', async (event) => {
@@ -1833,7 +1862,66 @@ const projectPanel = new ProjectPanel(byId('projectPanel'), {
 });
 
 let welding = false;
+function commitAssemblyGroups(next, message) {
+  const serialized = JSON.stringify(next, null, 1);
+  if (new Blob([serialized]).size > FILE_LIMIT) throw new Error('El proyecto resultante supera 100 MiB');
+  projects.parseProject(serialized);
+  stopParticles();
+  stopPreview();
+  project = next;
+  setMode('3d');
+  setScope('asm');
+  asmFitted = false;
+  afterProjectChange();
+  setStatus(message);
+}
+
+function editAssemblyGroups(reducer, message) {
+  try { commitAssemblyGroups(reducer(projectSnapshot()), message); }
+  catch (error) { setStatus(error.message, true); }
+}
+
 const asmPanel = new AssemblyPanel(byId('asmPanel'), {
+  groups: {
+    library: openProjectLibrary,
+    create: (name, ids) => editAssemblyGroups(p => projects.createAssemblyGroup(p, name, ids), 'Subconjunto creado.'),
+    rename: (id, name) => editAssemblyGroups(p => projects.changeAssemblyGroup(p, id, group => ({ ...group, name })), 'Nombre guardado.'),
+    move: (id, offset, yaw) => editAssemblyGroups(p => projects.moveAssemblyGroup(p, id, offset, yaw), 'Subconjunto colocado.'),
+    addPort: (id, port) => editAssemblyGroups(p => projects.changeAssemblyGroup(p, id, group => {
+      const n = Math.max(0, ...group.ports.map(port => Number(port.id.match(/^port(\d+)$/)?.[1]) || 0)) + 1;
+      return { ...group, ports: [...group.ports, { ...port, id: `port${n}` }] };
+    }), 'Punto de conexión agregado.'),
+    removePort: (id, portId) => editAssemblyGroups(p => projects.changeAssemblyGroup(p, id, group => ({
+      ...group, ports: group.ports.filter(port => port.id !== portId),
+    })), 'Punto de conexión eliminado.'),
+    linkScene: (id, kind, itemId, linked) => editAssemblyGroups(p => projects.changeAssemblyGroup(p, id, group => ({
+      ...group, scene: { ...group.scene, [kind]: linked ? [...group.scene[kind], itemId] : group.scene[kind].filter(id => id !== itemId) },
+    })), linked ? 'Elemento vinculado al subconjunto.' : 'Elemento desvinculado.'),
+    align: (...args) => editAssemblyGroups(p => projects.alignAssemblyPorts(p, ...args), 'Entrada y salida alineadas.'),
+    duplicate: id => editAssemblyGroups(p => {
+      const group = p.assemblyGroups.find(group => group.id === id);
+      const involved = lastAssembly?.instances.filter(instance => group.members.includes(instance.id));
+      if (involved?.length !== group.members.length) throw new Error('Esperá a que termine la reconstrucción y reintentá');
+      const allMaxY = lastAssembly.instances.reduce((edge, instance) => Math.max(edge, instance.bounds[1][1]), -Infinity);
+      const minY = involved.reduce((edge, instance) => Math.min(edge, instance.bounds[0][1]), Infinity);
+      return projects.duplicateAssemblyGroup(p, id, [0, allMaxY - minY + 100, 0]);
+    }, 'Subconjunto duplicado.'),
+    ungroup: id => editAssemblyGroups(p => projects.changeAssemblyGroup(p, id, () => null), 'Instancias desagrupadas.'),
+    remove: id => {
+      if (!confirm('¿Eliminar las instancias y la escena de este subconjunto? Podés deshacerlo.')) return;
+      editAssemblyGroups(p => projects.removeAssemblyGroup(p, id), 'Estación eliminada del conjunto.');
+    },
+  },
+
+  isAutomaticCheck: () => automaticInterference,
+  checkPending: () => checkingInterference,
+  lastCheck: () => lastInterferenceCheck,
+  onAutoCheck: async value => {
+    automaticInterference = value;
+    if (value) await verifyAssemblyInterference();
+    else renderProject();
+  },
+  onCheck: () => verifyAssemblyInterference(),
   onWeld: async ids => {
     if (welding) return;
     if (ids.length < 2) return setStatus('Marcá al menos dos segmentos del conjunto para unir.', true);
@@ -1975,18 +2063,30 @@ function afterProjectChange() {
 let lastAssemblyMeshes = null;
 let assemblySeq = 0;
 let assemblyPromise = Promise.resolve();
-function rebuildAssembly() {
-  assemblyPromise = runRebuildAssembly();
+async function verifyAssemblyInterference() {
+  if (checkingInterference) return;
+  checkingInterference = true;
+  renderProject();
+  try {
+    await rebuildAssembly({ checkInterference: true });
+    if (scope === 'asm' && mode === '3d') await showAssembly(false);
+  } finally {
+    checkingInterference = false;
+    renderProject();
+  }
+}
+function rebuildAssembly(options) {
+  assemblyPromise = runRebuildAssembly(options);
   return assemblyPromise;
 }
 
-async function runRebuildAssembly() {
+async function runRebuildAssembly({ checkInterference = automaticInterference } = {}) {
   if (!kernelReady) return;
   syncActive();
   const seq = ++assemblySeq;
   let result;
   try {
-    result = await kernel.request('buildAssembly', { project, withItems: mode === '3d', sharedItems: true }, { channel: 'asm', latestOnly: true });
+    result = await kernel.request('buildAssembly', { project, withItems: mode === '3d', sharedItems: true, checkInterference }, { channel: 'asm', latestOnly: true });
   } catch (error) {
     if (seq !== assemblySeq) return assemblyPromise;
     assemblyError = error.message;
@@ -1999,6 +2099,7 @@ async function runRebuildAssembly() {
   if (isSuperseded(result)) return;
   const { meshes, sharedMeshes, ...data } = result;
   lastAssembly = data;
+  if (data.interferencesChecked) lastInterferenceCheck = new Date();
   lastAssemblyMeshes = sharedMeshes ? {shared:sharedMeshes} : meshes;
   assemblyError = null;
   renderProject();
@@ -2016,7 +2117,7 @@ async function showAssembly(fit) {
     asmFitted = true;
   }
   const clash = lastAssembly.interferences.length;
-  setStatus(`Ensamble: ${lastAssembly.instances.length} instancias · ${lastAssembly.bom.length} piezas distintas · ${lastAssembly.totalMass.toFixed(3)} kg${clash ? ` · ${clash} interferencia(s)` : ''}`, clash > 0);
+  setStatus(`Ensamble: ${lastAssembly.instances.length} instancias · ${lastAssembly.bom.length} piezas distintas · ${lastAssembly.totalMass.toFixed(3)} kg${clash ? ` · ${clash} interferencia(s)` : lastAssembly.interferencesChecked === false ? ' · interferencias pendientes' : ''}`, clash > 0);
 }
 
 function assemblyColorOf(partId) {
@@ -2049,6 +2150,7 @@ function activateProject(data) {
   project = projects.setActivePart(project, active.id);
   lastAssembly = null;
   lastAssemblyMeshes = null;
+  lastInterferenceCheck = null;
   if (kernelReady) kernel.request('disposeAssembly');
   asmFitted = false;
   selectedId = null;

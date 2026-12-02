@@ -1,3 +1,15 @@
+## Armar y probar una línea industrial
+
+1. En **Biblioteca → Líneas y estaciones**, elegí la línea de envasado o la tolva con cinta. También podés insertar una cinta, una estación de envasado o un empujador por separado.
+2. En **Conjunto → Subconjuntos y conexiones**, abrí una estación. Podés moverla en XYZ, girarla en planta o duplicarla al costado. Para agrupar equipos propios, agregá sus instancias al conjunto y marcalas en **Agrupar instancias**.
+3. Definí una **Entrada** o **Salida** mediante coordenadas locales respecto a una instancia. La orientación apunta hacia afuera de la estación. En **Conectar a otra estación**, elegí la entrada y la salida de referencia. **Alinear con salida** reubica la estación en XYZ y en planta. Podés volver a alinear después de desplazar otra estación.
+4. En **Partículas → Iniciar**, probá la caja pasando por el cabezal y el empujador hacia la cinta lateral. En la tolva, el emisor se ubica en el cono y los granos caen a la cinta. El simulador usa un emisor de granulado por proyecto. Los sensores de zona se representan mediante cajas alineadas a los ejes.
+5. Para editar un montaje pesado, desactivá **Verificar al reconstruir** en **Interferencias** y ejecutá **Verificar ahora** para la pose actual. La preferencia dura lo que dure la sesión.
+
+En **Elementos de simulación** podés vincular sensores, boquillas y alimentadores creados desde **Acciones** para moverlos o duplicarlos con su estación. Los sensores que disparan acciones de una sola estación también acompañan a esa estación cuando no están vinculados a otra.
+
+La lista de materiales y el despiece siguen leyendo las instancias de cada estación. Desagrupar conserva instancias y escena. Eliminar estación quita sus instancias y su escena del montaje, con deshacer disponible.
+
 ## Importar equipos STEP al conjunto
 
 En **Conjunto → Importar STEP**, elegí un archivo .step o .stp y verificá las dimensiones X/Y/Z en mm. **Equipo completo** agrega una instancia en el origen del archivo. **Separar sólidos** crea una pieza por sólido detectado con pivote en el centro de su caja y conserva la ubicación de cada sólido en el montaje. La separación se habilita para archivos con dos o más sólidos, cupos disponibles y geometría contenida en sólidos. Si el modelo supera el presupuesto de guardado, reducí el detalle en su CAD de origen y reintentá. En modo **Pieza**, el STEP sigue entrando como operación. La importación se procesa localmente y se deshace con Ctrl+Z.

@@ -1,3 +1,9 @@
+## Datos de los subconjuntos y archivos STEP
+
+Los archivos STEP se leen y convierten en el navegador, sin envío a servidores. Se guarda el B-Rep y el nombre del archivo en la operación existente. Los subconjuntos guardan IDs de instancias, puntos locales y referencias a acciones, sensores, boquillas y alimentadores del proyecto. El emisor continuo puede guardar la referencia a un subconjunto. El lector valida IDs, vectores, límites y referencias antes de adoptar el documento. Los nombres se renderizan como texto.
+
+El archivo de proyecto y el autoguardado local conservan los datos hasta que el usuario los quite o borre el proyecto. Las revisiones locales rotan hasta un máximo de diez y se pueden borrar desde la interfaz. Eliminar un subconjunto quita sus instancias y su escena asignada. Las definiciones de pieza se pueden quitar del catálogo con el control existente. Desagrupar conserva los elementos y elimina el vínculo del emisor. Las copias exportadas se eliminan desde el sistema de archivos.
+
 ## Despiece0.10.0: datos y fronteras
 
 Sin cambios en autenticación, fetch, servidor, IndexedDB ni servicios externos. El nuevo estado utiliza el guardado existente.

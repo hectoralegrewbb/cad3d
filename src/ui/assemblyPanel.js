@@ -1,3 +1,4 @@
+import { AssemblyGroupsPanel } from './assemblyGroupsPanel.js';
 import { assemblyRelations } from './assemblyRelations.js';
 import { button, checkInput, el, exprInput, field, section, selectInput } from './dom.js';
 import { materials } from '../drawing/features3d.js';
@@ -11,6 +12,7 @@ export class AssemblyPanel {
     this.container = container;
     this.h = handlers;
     this.weldSelection = new Set();
+    this.groupsPanel = handlers.groups ? new AssemblyGroupsPanel(handlers.groups) : null;
   }
 
   render(project, built, error) {
@@ -19,6 +21,8 @@ export class AssemblyPanel {
     c.append(el('h3', { text: 'Ensamble' }));
     if (error) c.append(el('p', { class: 'err-block', text: error }));
     if (!project.instances.length) c.append(el('p', { class: 'hint-block', text: 'Todavía no hay piezas en el ensamble. Usá ⇢ en la lista de piezas.' }));
+
+    if (this.groupsPanel) c.append(this.groupsPanel.render(project));
 
     const colorOf = (partId) => {
       const index = Math.max(0, project.parts.findIndex((item) => item.id === partId));
@@ -62,8 +66,18 @@ export class AssemblyPanel {
 
     if (built) {
       c.append(section('Interferencias'));
+      if (this.h.onCheck) {
+        const check = button('Verificar ahora', () => this.h.onCheck());
+        check.disabled = this.h.checkPending();
+        c.append(checkInput(this.h.isAutomaticCheck(), value => this.h.onAutoCheck(value), 'Verificar al reconstruir'), check);
+        if (built.interferencesChecked === false) {
+          c.append(el('p', { class: 'hint-block', text: 'La geometría actual está pendiente de verificación.' }));
+        }
+        const time = this.h.lastCheck();
+        if (time) c.append(el('p', { class: 'hint-block', text: `Última verificación: ${time.toLocaleTimeString('es-AR')}` }));
+      }
       if(built.unchecked?.length)c.append(el('p',{class:'alert soft',text:`${built.unchecked.length} instancia(s) solo malla: interferencias y masa aproximada sin verificación B-Rep.`}));
-      if (!built.interferences.length) c.append(el('p', { class: 'hint-block', text: built.unchecked?.length?'Sin interferencias detectadas entre los sólidos verificados.':'Sin interferencias entre piezas.' }));
+      if (built.interferencesChecked !== false && !built.interferences.length) c.append(el('p', { class: 'hint-block', text: built.unchecked?.length?'Sin interferencias detectadas entre los sólidos verificados.':'Sin interferencias entre piezas.' }));
       built.interferences.forEach((hit) => c.append(el('p', { class: 'err-block', text: `${hit.a} ↔ ${hit.b}: se superponen ${Number.isFinite(hit.volume) ? `${Math.round(hit.volume)} mm³` : '(no se pudo calcular)'}` })));
 
       c.append(section('Lista de materiales'));

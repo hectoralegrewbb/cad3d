@@ -1,3 +1,4 @@
+import { validateAssemblyGroups } from './assemblyGroups.js';
 import {validateExplodedViews} from './explodedView.js';
 import {validateFurniturePurchase} from './furnitureAccessories.js';
 import { validateFurnitureState } from './furnitureState.js';
@@ -92,6 +93,7 @@ export function validateProject(data) {
   if (!ids.has(data.activePartId)) fail('pieza activa inexistente');
   if(data.assembly?.drawing?.views)data.assembly.drawing.views.forEach(v=>{if(!id(v.id))fail('ID de vista de conjunto');});
   validateFurnitureState(data);
+  validateAssemblyGroups(data);
   validateExplodedViews(data);
   if(data.manufacturing!==undefined)validateManufacturing(data.manufacturing);
   if(data.simulation!==undefined)particleConfig(data.simulation);

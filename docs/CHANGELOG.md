@@ -1,3 +1,7 @@
+## 0.12.0 — Subconjuntos, conexiones y líneas industriales
+
+Conjunto agrupa instancias, las mueve y gira juntas, duplica estaciones con su escena y alinea entradas con salidas. La Biblioteca incorpora la línea de envasado, la tolva con cinta y estaciones de cinta, cabezal y empujador. La verificación de interferencias puede ejecutarse bajo demanda y muestra su hora y vigencia en el panel.
+
 ## 0.11.0 — Importación STEP al conjunto
 
 El selector muestra dimensiones en mm y permite agregar un equipo completo o sus sólidos en instancias independientes. Se conserva la ubicación CAD, se comprueba que el proyecto resultante pueda reabrirse y la incorporación se deshace en un paso. Pendiente: preservar metadatos y jerarquía OEM con un lector que exponga esos datos.
