@@ -1,3 +1,7 @@
+## 0.11.0 — Importación STEP al conjunto
+
+El selector muestra dimensiones en mm y permite agregar un equipo completo o sus sólidos en instancias independientes. Se conserva la ubicación CAD, se comprueba que el proyecto resultante pueda reabrirse y la incorporación se deshace en un paso. Pendiente: preservar metadatos y jerarquía OEM con un lector que exponga esos datos.
+
 ## 0.10.0 — 2026-12-01 — Despiece global independiente
 
 Alcance autorizado: fila, grilla y explosión de conjuntos, muebles, selección y catálogo; numeración, grupos y exportación. Base main7c790b8c3343d193af6a09add126cc320672d4e2. Nuevas APIs autocontenidas de core/kernel/drawing/IO/UI y escena de presentación; se preservan las firmas existentes.

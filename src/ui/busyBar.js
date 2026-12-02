@@ -3,7 +3,7 @@ const labels = {
   manufacturingPart:'Midiendo material de la pieza',
   laserDocument:'Preparando pieza para corte',laserFaces:'Leyendo caras de fabricación',laserOutline:'Preparando perfil de corte',measureEntities:'Midiendo separación',inspectEntity:'Midiendo entidad',
   weldAssembly: 'Uniendo segmentos',
-  importStep: 'Importando sólido STEP',
+  importStep: 'Procesando geometría STEP',
   build: 'Reconstruyendo pieza',
   resplit: 'Separando cuerpos',
   drawing: 'Generando plano',

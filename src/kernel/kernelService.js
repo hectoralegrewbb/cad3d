@@ -1,3 +1,4 @@
+import { readStep } from './stepImport.js';
 import {explodedGeometry} from './explodedGeometry.js';
 import {describeEntity,exactSection} from './inspection.js';
 import { weldAssembly } from './assemblyWeld.js';
@@ -134,13 +135,8 @@ export function createKernelService(rep) {
         built.compound?.delete?.();
       }
     },
-    async importStep({ buffer }) {
-      if(!(buffer instanceof ArrayBuffer)||buffer.byteLength>100*1024*1024)throw new Error('STEP inválido o mayor que 100 MiB');
-      const text=new TextDecoder().decode(new Uint8Array(buffer,0,Math.min(1024,buffer.byteLength)));
-      if(!/ISO-10303-21/.test(text))throw new Error('El archivo no es un STEP de texto compatible');
-      const shape=await rep.importSTEP(new Blob([buffer]));
-      try { if(shape.isNull)throw new Error('STEP sin geometría'); return {brep:shape.serialize()}; }
-      finally { shape.delete?.(); }
+    importStep({ buffer, mode, capacity }) {
+      return readStep(rep, buffer, mode, capacity);
     },
     // Reconstruye la pieza y deja la forma como `current` (la anterior se libera).
     // `draftThreads`: omite el filete real (queda la rosca cosmética) para responder rápido mientras se edita.

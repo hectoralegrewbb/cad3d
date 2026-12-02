@@ -1,3 +1,7 @@
+## Importar equipos STEP al conjunto
+
+En **Conjunto → Importar STEP**, elegí un archivo .step o .stp y verificá las dimensiones X/Y/Z en mm. **Equipo completo** agrega una instancia en el origen del archivo. **Separar sólidos** crea una pieza por sólido detectado con pivote en el centro de su caja y conserva la ubicación de cada sólido en el montaje. La separación se habilita para archivos con dos o más sólidos, cupos disponibles y geometría contenida en sólidos. Si el modelo supera el presupuesto de guardado, reducí el detalle en su CAD de origen y reintentá. En modo **Pieza**, el STEP sigue entrando como operación. La importación se procesa localmente y se deshace con Ctrl+Z.
+
 ## Despiece global —0.10.0
 
 1. Abrí **Despiece** en la barra superior. La previsualización se abre en una escena independiente del montaje.

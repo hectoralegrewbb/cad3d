@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
   <meta charset="utf-8" />
-  <meta name="elcad-version" content="0.10.0" />
+  <meta name="elcad-version" content="0.11.0" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>ElCad 3D — modelador de piezas</title>
   <link rel="stylesheet" href="styles.css" />
@@ -13,7 +13,7 @@
     <div><h2>Preparando ElCad 3D</h2><p id="bootText">Cargando el motor CAD y el proyecto local…</p><div class="boot-track"></div><button id="bootRetry" class="btn" hidden>Reintentar carga</button></div>
   </div>
   <header class="topbar">
-    <strong class="brand">ElCad <span>3D</span> <small aria-label="Versión 0.10.0">0.10.0</small></strong>
+    <strong class="brand">ElCad <span>3D</span> <small aria-label="Versión 0.11.0">0.11.0</small></strong>
     <input id="partName" class="part-name" spellcheck="false" aria-label="Nombre de la pieza" />
     <div class="group">
       <button id="undoBtn" class="btn" title="Deshacer (Ctrl+Z)">↶</button>
@@ -30,7 +30,7 @@
       <button id="explodedBtn" class="btn" title="Fila, grilla y vista explotada sin mover el montaje">Despiece</button>
       <button id="manufacturingBtn" class="btn" title="Material global: formatos de compra, cortes, desperdicio, retazos e insumos">Materiales y cortes</button>
       <button id="propsBtn" class="btn" title="Propiedades físicas: volumen, superficie, masa, centro de masa, inercia y capacidad interior de tolvas y cañerías">Propiedades</button>
-      <button id="importStepBtn" class="btn">Importar STEP</button>
+      <button id="importStepBtn" class="btn" title="Importar STEP a la pieza activa o al conjunto">Importar STEP</button>
       <button id="importStlBtn" class="btn" title="Importar un STL como sólido (cuerpos cerrados): sirve para simular partículas y aire">Importar STL</button>
       <button id="cancelReadBtn" class="btn danger" hidden>Cancelar lectura STL</button>
       <button id="saveBtn" class="btn" title="Ctrl+S">Guardar</button>
