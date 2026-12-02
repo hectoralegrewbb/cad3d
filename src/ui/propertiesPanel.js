@@ -146,6 +146,7 @@ export class PropertiesPanel {
           num('Reducción de espesor en primitivo (juego por rueda)','backlash','mm'),
           num('Coeficiente de cabeza','addendum','×m'),num('Coeficiente de pie','dedendum','×m'),
           num('Ángulo de hélice (0 = recto)', 'helix', '°'),
+          el('p', { class: 'muted', text: 'Usá 0° para dentado recto. El signo invierte la hélice. Desde ±45°, el giro del diente a lo ancho de la cara admite hasta una vuelta.' }),
           num('Giro del dentado (fase)', 'phase', '°'),
           section('Cuerpo'),
           num('Ancho de cara', 'width', 'mm'),

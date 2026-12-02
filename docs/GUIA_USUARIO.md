@@ -1,3 +1,7 @@
+## Engranajes helicoidales de 45° y más
+
+En **Pieza → Engranaje → Dentado → Ángulo de hélice**, ingresá 45°, 60° u otro valor entre −90° y 90° sin incluir los extremos. Invertí el signo para cambiar el sentido. Desde 45° en valor absoluto, el giro total entre las caras admite hasta 360°. Si lo supera, reducí el ancho de cara o el ángulo. El modelo 3D y el STEP conservan el dentado helicoidal. El plano de taller sigue mostrando la proyección simplificada con el ángulo en el rótulo.
+
 ## Armar y probar una línea industrial
 
 1. En **Biblioteca → Líneas y estaciones**, elegí la línea de envasado o la tolva con cinta. También podés insertar una cinta, una estación de envasado o un empujador por separado.

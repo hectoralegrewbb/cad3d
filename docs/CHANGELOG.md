@@ -1,3 +1,7 @@
+## 0.12.1 — Engranajes de hélice pronunciada
+
+Se admiten ángulos de hélice de ±45° y superiores en valor absoluto. Para el rango nuevo, el giro a lo ancho de la cara admite hasta una vuelta. El barrido se centra en el eje del engranaje aunque el centro se desplace sobre el plano de trabajo.
+
 ## 0.12.0 — Subconjuntos, conexiones y líneas industriales
 
 Conjunto agrupa instancias, las mueve y gira juntas, duplica estaciones con su escena y alinea entradas con salidas. La Biblioteca incorpora la línea de envasado, la tolva con cinta y estaciones de cinta, cabezal y empujador. La verificación de interferencias puede ejecutarse bajo demanda y muestra su hora y vigencia en el panel.
