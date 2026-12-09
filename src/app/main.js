@@ -511,7 +511,7 @@ const centerOf = (ids) => kernel.request('centerOf', { scope, ids, part: scope =
 
 // Pose de cada grupo (y niveles de aire) sobre el visor.
 function applyPoses(poses, nozzleLevels) {
-  poses.forEach((pose) => viewer.setBodyPose(itemIdsOfKey(pose.key), pose));
+  viewer.setBodyPoses(poses.map((pose) => ({ itemIds: itemIdsOfKey(pose.key), pose })));
   viewer.setNozzleLevels(nozzleLevels ?? {});
   viewer.render();
 }
@@ -604,6 +604,7 @@ function closeMotorMove() {
 }
 
 let fillPreparation=null;
+let lastPanelUpdate = 0;
 let particleStartSeq=0;
 const particleRunner = new ParticleRunner({
   onError: error => {stopParticles();particlePanel.setState('idle',`La simulación se detuvo: ${error.message??'error de cálculo'}. Revisá los parámetros y reiniciá.`);setStatus(particlePanel.message,true);},
@@ -612,9 +613,13 @@ const particleRunner = new ParticleRunner({
     viewer.setParticles(frame.pos);
     viewer.updateHopperFill(frame.fill);
     applyPoses(frame.poses, frame.nozzleLevels);
-    scenePanel.setClock(frame.time);
-    scenePanel.setSensorCounts(frame.sensorCounts);
-    scenePanel.setSensorReadings(frame.air?.readings);
+    const now = performance.now();
+    if (now - lastPanelUpdate >= 100) { // los contadores del panel no necesitan 60 Hz
+      lastPanelUpdate = now;
+      scenePanel.setClock(frame.time);
+      scenePanel.setSensorCounts(frame.sensorCounts);
+      scenePanel.setSensorReadings(frame.air?.readings);
+    }
     viewer.setSensorCounts(frame.sensorCounts);
     if (frame.tracers) viewer.setTracers(frame.tracers);
     viewer.setProducts(frame.products);

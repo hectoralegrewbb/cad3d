@@ -599,22 +599,39 @@ export class Viewer {
     this.clearGroup(this.particleGroup);
   }
 
-  // Pose rígida de un grupo de elementos: giro `angle` alrededor del eje por el pivote y luego desplazamiento `offset`.
-  setBodyPose(itemIds, { axis, pivot, angle = 0, offset = [0, 0, 0] }) {
-    const wanted = new Set(itemIds);
+  // Matriz de la pose rígida: giro `angle` alrededor del eje por el pivote y luego desplazamiento `offset`.
+  poseMatrix({ axis, pivot, angle = 0, offset = [0, 0, 0] }) {
     const k = new THREE.Vector3(...axis).normalize();
     const p = new THREE.Vector3(...pivot);
-    const matrix = new THREE.Matrix4().makeTranslation(...offset)
+    return new THREE.Matrix4().makeTranslation(...offset)
       .multiply(new THREE.Matrix4().makeTranslation(p.x, p.y, p.z))
       .multiply(new THREE.Matrix4().makeRotationAxis(k, angle))
       .multiply(new THREE.Matrix4().makeTranslation(-p.x, -p.y, -p.z));
-    [...this.modelGroup.children, ...this.edgeGroup.children].forEach((object) => {
-      if (!wanted.has(object.userData.itemId ?? null)) return;
+  }
+
+  // Pose rígida de un grupo de elementos.
+  setBodyPose(itemIds, pose) {
+    this.setBodyPoses([{ itemIds, pose }]);
+  }
+
+  // Varios grupos a la vez: una sola pasada por los objetos de la escena (antes era una pasada por grupo, en cada cuadro).
+  setBodyPoses(entries) {
+    if (!entries.length) return;
+    const byItem = new Map();
+    entries.forEach(({ itemIds, pose }) => {
+      const matrix = this.poseMatrix(pose);
+      itemIds.forEach((id) => byItem.set(id, matrix));
+    });
+    const apply = (object) => {
+      const matrix = byItem.get(object.userData.itemId ?? null);
+      if (!matrix) return;
       object.matrixAutoUpdate = false;
       object.matrix.copy(matrix);
-        if(object.userData.baseMatrix)object.matrix.multiply(object.userData.baseMatrix);
+      if (object.userData.baseMatrix) object.matrix.multiply(object.userData.baseMatrix);
       object.matrixWorldNeedsUpdate = true;
-    });
+    };
+    this.modelGroup.children.forEach(apply);
+    this.edgeGroup.children.forEach(apply);
   }
 
   // ── Boquillas de aire: cono + marcadores que fluyen mientras la boquilla está activa ──

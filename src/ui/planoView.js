@@ -46,6 +46,7 @@ export class PlanoView {
 
   setResult(result) {
     this.result = result;
+    this.candidateCache = null;
     const keepBox = this.viewBox;
     this.container.innerHTML = primitivesToSvg(result.sheet, result.primitives, { interactive: true, selectedDim: this.selectedDim });
     this.viewBox = keepBox ?? [0, 0, result.sheet.width, result.sheet.height];
@@ -149,7 +150,13 @@ export class PlanoView {
     return this.result.viewModels.filter((view) => view.kind !== 'iso');
   }
 
+  // Puntos notables en coordenadas de hoja: se calculan una vez por resultado (antes, en cada movimiento del puntero).
   candidates() {
+    if (!this.candidateCache) this.candidateCache = this.buildCandidates();
+    return this.candidateCache;
+  }
+
+  buildCandidates() {
     const out = [];
     this.dimensionableViews().forEach((view) => {
       const placement = this.placementOf(view.id);
@@ -338,7 +345,17 @@ export class PlanoView {
       return;
     }
     this.hoverShift = event.shiftKey;
-    this.drawOverlay();
+    this.scheduleOverlay();
+  }
+
+  // El puntero dispara muchos eventos por cuadro: el overlay se redibuja una sola vez por cuadro.
+  scheduleOverlay() {
+    if (this.overlayFrame) return;
+    const run = () => {
+      this.overlayFrame = 0;
+      this.drawOverlay();
+    };
+    this.overlayFrame = typeof requestAnimationFrame === 'function' ? requestAnimationFrame(run) : (run(), 0);
   }
 
   up() {

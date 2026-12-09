@@ -138,6 +138,10 @@ export class ParticlePanel {
       if (this.recorder.keys().length !== this.knownKeys) this.render(); // apareció un canal nuevo (sensor, eje): se actualiza la lista
       else this.redrawChart();
     }
+    // Los textos se refrescan a ~10 Hz: la simulación manda 60 cuadros/s y reescribir el DOM en cada uno no se nota pero cuesta.
+    const now = performance.now();
+    if (!changed && now - (this.lastReadout ?? 0) < 100) return;
+    this.lastReadout = now;
     const readout = this.root.querySelector('.p-readout');
     if (readout) readout.textContent = this.readoutText();
     const fillNode=this.root.querySelector('.p-fill');

@@ -137,12 +137,20 @@ export function parsePath(pathData) {
 }
 
 const bboxOf = (polylines) => {
-  const points = polylines.flat();
-  if (points.length === 0) return { minX: 0, maxX: 0, minY: 0, maxY: 0, width: 0, height: 0 };
-  const xs = points.map((p) => p[0]);
-  const ys = points.map((p) => p[1]);
-  const box = { minX: Math.min(...xs), maxX: Math.max(...xs), minY: Math.min(...ys), maxY: Math.max(...ys) };
-  return { ...box, width: box.maxX - box.minX, height: box.maxY - box.minY };
+  let minX = Infinity;
+  let maxX = -Infinity;
+  let minY = Infinity;
+  let maxY = -Infinity;
+  for (const line of polylines) {
+    for (const [x, y] of line) {
+      if (x < minX) minX = x;
+      if (x > maxX) maxX = x;
+      if (y < minY) minY = y;
+      if (y > maxY) maxY = y;
+    }
+  }
+  if (minX === Infinity) return { minX: 0, maxX: 0, minY: 0, maxY: 0, width: 0, height: 0 };
+  return { minX, maxX, minY, maxY, width: maxX - minX, height: maxY - minY };
 };
 
 // Proyección con eliminación de líneas ocultas (HLR) sin las aristas "suaves" (empalmes tangentes entre caras, p. ej. el lado plano de

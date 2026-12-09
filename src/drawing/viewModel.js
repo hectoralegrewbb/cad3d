@@ -11,13 +11,22 @@ const rotate = ([u, v], quarterTurns) => {
   }
 };
 
+// Caja de las polilíneas recorriéndolas una vez (sin Math.min(...array): con miles de puntos revienta la pila y copia todo).
 const bboxOfPolylines = (polylines) => {
-  const points = polylines.flat();
-  if (!points.length) return { minX: 0, maxX: 0, minY: 0, maxY: 0, width: 0, height: 0 };
-  const xs = points.map((p) => p[0]);
-  const ys = points.map((p) => p[1]);
-  const box = { minX: Math.min(...xs), maxX: Math.max(...xs), minY: Math.min(...ys), maxY: Math.max(...ys) };
-  return { ...box, width: box.maxX - box.minX, height: box.maxY - box.minY };
+  let minX = Infinity;
+  let maxX = -Infinity;
+  let minY = Infinity;
+  let maxY = -Infinity;
+  for (const line of polylines) {
+    for (const [x, y] of line) {
+      if (x < minX) minX = x;
+      if (x > maxX) maxX = x;
+      if (y < minY) minY = y;
+      if (y > maxY) maxY = y;
+    }
+  }
+  if (minX === Infinity) return { minX: 0, maxX: 0, minY: 0, maxY: 0, width: 0, height: 0 };
+  return { minX, maxX, minY, maxY, width: maxX - minX, height: maxY - minY };
 };
 
 // Ajusta la caja de las polilíneas a la caja exacta de la pieza si difieren apenas (discretización de arcos).
@@ -42,9 +51,23 @@ function cornerPoints(polylines) {
       if (Math.abs(cross / scale) > 0.2) out.push(point);
     });
   });
+  // Sin duplicados a menos de 1e-3: rejilla de celdas de ese tamaño (antes era comparar cada punto con todos los anteriores, O(n²)).
+  const tol = 1e-3;
+  const grid = new Map();
   const unique = [];
   out.forEach((p) => {
-    if (!unique.some((q) => Math.hypot(q[0] - p[0], q[1] - p[1]) < 1e-3)) unique.push(p);
+    const cx = Math.floor(p[0] / tol);
+    const cy = Math.floor(p[1] / tol);
+    for (let i = cx - 1; i <= cx + 1; i += 1) {
+      for (let j = cy - 1; j <= cy + 1; j += 1) {
+        const bucket = grid.get(`${i},${j}`);
+        if (bucket?.some((q) => Math.hypot(q[0] - p[0], q[1] - p[1]) < tol)) return;
+      }
+    }
+    const k = `${cx},${cy}`;
+    if (grid.has(k)) grid.get(k).push(p);
+    else grid.set(k, [p]);
+    unique.push(p);
   });
   return unique;
 }

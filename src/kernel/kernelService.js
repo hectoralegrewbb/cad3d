@@ -13,6 +13,7 @@ import { buildAssembly, placeShape, pruneAssemblyCache, safeTravel } from './ass
 import { buildDrawing } from '../drawing/buildDrawing.js';
 import { buildAssemblyDrawing } from '../drawing/assemblyDrawing.js';
 import { toDrawingData } from '../drawing/drawingData.js';
+import { ViewCache } from '../drawing/viewCache.js';
 import { meshShape } from './batchMesh.js';
 
 // Servicio del motor: todo lo que toca OpenCascade, sin UI ni DOM. Corre dentro del worker (kernelWorker.js)
@@ -38,12 +39,14 @@ export function createKernelService(rep) {
   let current = null; // { part, shape, build }
   let assembly = null;
   let assemblyProject = null;
+  const viewCache = new ViewCache(); // vistas proyectadas de la pieza actual (se descartan al cambiar la forma)
   let assemblyHasMesh = false; // alguna pieza del ensamble construido trae una malla STL: las booleanas no deben re-unificar caras
 
   const deleteAll = (shapes) => shapes.forEach((shape) => shape?.delete?.());
   const disposeCurrent = () => {
     current?.shape?.delete?.();
     current = null;
+    viewCache.clear();
   };
   const disposeAssembly = () => {
     if (!assembly) return;
@@ -194,7 +197,7 @@ export function createKernelService(rep) {
     // Plano de la pieza actual (o de otra construcción del documento actual).
     drawing({ part }) {
       if (!current?.shape) throw new Error('No hay geometría para el plano');
-      return toDrawingData(buildDrawing(rep, current.shape, part));
+      return toDrawingData(buildDrawing(rep, current.shape, part, { viewCache }));
     },
 
     assemblyDrawing({ doc }) {

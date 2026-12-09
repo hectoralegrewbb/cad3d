@@ -103,9 +103,17 @@ export function actionSpan(action) {
 }
 
 // Instante de arranque de cada acción (null = todavía no disparada). ctx.exitTime(n) devuelve cuándo salió la partícula n (o null).
+// Índice id → acción (la primera con ese id, como hacía find): evita recorrer toda la lista por cada referencia.
+const indexById = (actions) => {
+  const map = new Map();
+  actions.forEach((action) => map.has(action.id) || map.set(action.id, action));
+  return map;
+};
+
 export function resolveStarts(actions, ctx = {}) {
   const starts = new Map();
   const seen = new Set();
+  const byId = ctx.byId ?? indexById(actions);
   const resolve = (action) => {
     if (starts.has(action.id)) return starts.get(action.id);
     if (seen.has(action.id)) return null; // ciclo: nunca arranca
@@ -123,7 +131,7 @@ export function resolveStarts(actions, ctx = {}) {
       const at = start.sensor ? ctx.pressureTime?.(start.sensor, start.op ?? '>=', Number(start.value) || 0, !!start.rearm) : null;
       value = at == null ? null : at + (Number(start.delay) || 0);
     } else if (start.type === 'after') {
-      const previous = actions.find((item) => item.id === start.action);
+      const previous = byId.get(start.action);
       const base = previous ? resolve(previous) : null;
       if (base !== null && previous) {
         const span = actionSpan(previous);
@@ -190,14 +198,15 @@ function linearMotion(action, plan, t, depth = 0) {
   return { offset: k.map((v) => v * d), vel: k.map((v) => v * state.v) };
 }
 
-function carriedMotion(action, plan, t, actions, depth = 0) {
+function carriedMotion(action, plan, t, byId, depth = 0) {
   const total = { offset: [0, 0, 0], vel: [0, 0, 0] };
   if (depth > 8) return total;
   (action.motion?.carriedBy ?? []).forEach((id) => {
-    const parent = actions.find((item) => item.id === id && item.kind === 'axis');
+    const parent = byId.get(id);
+    if (parent?.kind !== 'axis') return;
     if (!parent) return;
     const own = linearMotion(parent, plan, t);
-    const inherited = carriedMotion(parent, plan, t, actions, depth + 1);
+    const inherited = carriedMotion(parent, plan, t, byId, depth + 1);
     for (let i = 0; i < 3; i += 1) {
       total.offset[i] += own.offset[i] + inherited.offset[i];
       total.vel[i] += own.vel[i] + inherited.vel[i];
@@ -207,7 +216,7 @@ function carriedMotion(action, plan, t, actions, depth = 0) {
 }
 
 // Pose de un eje de movimiento: lineal → desplazamiento a lo largo de su dirección; rotativo → giro alrededor de su eje y pivote.
-function applyAxis(body, action, plan, t, actions) {
+function applyAxis(body, action, plan, t, byId) {
   const state = plan?.axisState(action.id, t);
   if (!state) return;
   const d = state.x - (Number(action.motion.startPos) || 0);
@@ -219,7 +228,7 @@ function applyAxis(body, action, plan, t, actions) {
     return;
   }
   const own = linearMotion(action, plan, t);
-  const carried = carriedMotion(action, plan, t, actions);
+  const carried = carriedMotion(action, plan, t, byId);
   for (let i = 0; i < 3; i += 1) {
     body.offset[i] += own.offset[i] + carried.offset[i];
     body.vel[i] += own.vel[i] + carried.vel[i];
@@ -228,7 +237,8 @@ function applyAxis(body, action, plan, t, actions) {
 
 // Cuerpos (grupos de targets) con su pose en el instante t y niveles de aire por boquilla.
 export function evaluateActions(actions, t, ctx = {}) {
-  const starts = resolveStarts(actions, ctx);
+  const byId = indexById(actions);
+  const starts = resolveStarts(actions, { ...ctx, byId });
   const plan = getMotionPlan(actions);
   const bodies = new Map();
   const nozzles = {};
@@ -247,7 +257,7 @@ export function evaluateActions(actions, t, ctx = {}) {
     if (!bodies.has(key)) bodies.set(key, { key, targets: [...action.targets], axis: [0, 0, 1], pivot: [0, 0, 0], angle: 0, omega: 0, offset: [0, 0, 0], vel: [0, 0, 0], surf: [0, 0, 0], rotor: null });
     const body = bodies.get(key);
     if (action.kind === 'axis') {
-      applyAxis(body, action, plan, t, actions);
+      applyAxis(body, action, plan, t, byId);
       return;
     }
     if (action.kind === 'rotate') {
@@ -323,7 +333,7 @@ export function evaluateActions(actions, t, ctx = {}) {
       const { action, body } = pending[i];
       const link = action.link ?? {};
       const master = contrib[link.master];
-      if (!actions.some((item) => item.id === link.master && item.kind === 'rotate')) {
+      if (byId.get(link.master)?.kind !== 'rotate') {
         pending.splice(i, 1); // sin maestro válido: queda quieto
         i -= 1;
         continue;

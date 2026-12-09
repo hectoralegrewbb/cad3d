@@ -9,6 +9,7 @@ import { sprocketFeatureSpecs } from '../core/sprocket.js';
 import { threadFeatureSpecs } from '../kernel/threadGeometry.js';
 import { resolveThread, threadCallout } from '../data/threads.js';
 import { meshShape } from '../kernel/batchMesh.js';
+import { viewGeometryKey } from './viewCache.js';
 
 // Roscas declaradas en el modelo (agujeros y círculos de corte): [{ d, major, label }] para rotular en el plano.
 export function threadSpecs(part) {
@@ -39,23 +40,25 @@ export function threadSpecs(part) {
 // Plano completo de una pieza: proyecta las vistas, acota y arma las primitivas de la hoja.
 const fmtNote = (value) => String(Math.round(value * 100) / 100).replace('.', ',');
 
-export function buildDrawing(rep, fullShape, part, { mass: massOverride = null, extras = null } = {}) {
+export function buildDrawing(rep, fullShape, part, { mass: massOverride = null, extras = null, viewCache = null } = {}) {
   // El plano siempre usa las roscas cosmética: proyectar un filete helicoidal real cuelga el cálculo de aristas.
   const hasRealThread = (part.features ?? []).some((feature) => !feature.suppressed && ((feature.type === 'thread' && feature.real) || (feature.type === 'gear' && Number(feature.helix) !== 0)));
   const shape = hasRealThread ? (buildPart(rep, part, { forDrawing: true }).shape ?? fullShape) : fullShape;
   const drawing = { ...defaultDrawing(), ...(part.drawing ?? {}) };
+  const paramValues = evaluateParams(part.params).values;
+  const gears3d = gearFeatureSpecs(part, paramValues);
   // Datos de cada engranaje como notas del plano (Ø primitivo, exterior, pie).
-  const gearNotes = gearFeatureSpecs(part, evaluateParams(part.params).values).map((gear) => `Engranaje ${gear.label} · Ø primitivo ${fmtNote(gear.pitchDiameter)} · Ø exterior ${fmtNote(gear.outsideDiameter)} · Ø pie ${fmtNote(gear.rootDiameter)}${gear.bevel ? ` · cónico recto · cono primitivo ${fmtNote(gear.coneAngle)}°` : gear.helix ? ` · hélice ${gear.helix}°` : ''}`);
+  const gearNotes = gears3d.map((gear) => `Engranaje ${gear.label} · Ø primitivo ${fmtNote(gear.pitchDiameter)} · Ø exterior ${fmtNote(gear.outsideDiameter)} · Ø pie ${fmtNote(gear.rootDiameter)}${gear.bevel ? ` · cónico recto · cono primitivo ${fmtNote(gear.coneAngle)}°` : gear.helix ? ` · hélice ${gear.helix}°` : ''}`);
   if (gearNotes.length) drawing.notes = [...gearNotes, ...(drawing.notes ?? [])];
   // Ruedas de cadena: designación ASA/ANSI (o ISO), paso, dientes y datos de la rueda como notas del plano.
-  const sprockets3d = sprocketFeatureSpecs(part, evaluateParams(part.params).values);
+  const sprockets3d = sprocketFeatureSpecs(part, paramValues);
   const sprocketNotes = sprockets3d.flatMap(({ geo }) => [
     `Rueda de cadena ${geo.designation} (${geo.standard}) · paso ${fmtNote(geo.p)} mm · ${geo.z} dientes · ${['', 'simple', 'doble', 'triple'][geo.strands]}${geo.strands > 1 ? ` (paso entre hileras ${fmtNote(geo.pt)})` : ''}`,
     `Ø primitivo ${fmtNote(geo.pitchDiameter)} · Ø exterior ${fmtNote(geo.da)} · Ø pie ${fmtNote(geo.df)}`,
     `Ø rodillo ${fmtNote(geo.d1)} · ancho interior ${fmtNote(geo.b1)} · Ø asiento ${fmtNote(geo.seatDiameter)} · ancho de diente ${fmtNote(geo.tooth)}`,
   ]);
   if (sprocketNotes.length) drawing.notes = [...sprocketNotes, ...(drawing.notes ?? [])];
-  const info = { sprockets3d, circles: extractCircles(shape), holes: extractHoles(shape, rep), revolve: analyzeRevolve(shape), threads3d: threadFeatureSpecs(part, evaluateParams(part.params).values), gears3d: gearFeatureSpecs(part, evaluateParams(part.params).values), threadHoles: threadSpecs(part) };
+  const info = { sprockets3d, circles: extractCircles(shape), holes: extractHoles(shape, rep), revolve: analyzeRevolve(shape), threads3d: threadFeatureSpecs(part, paramValues), gears3d, threadHoles: threadSpecs(part) };
   const [bmin, bmax] = shape.boundingBox.bounds;
   const axisIndex = { x: 0, y: 1, z: 2 };
   const resolve = (config) => {
@@ -64,7 +67,20 @@ export function buildDrawing(rep, fullShape, part, { mass: massOverride = null, 
     const offset = Number.isFinite(Number(config.offset)) && config.offset !== 'auto' && config.offset !== '' ? Number(config.offset) : (bmin[i] + bmax[i]) / 2;
     return { ...config, offset };
   };
-  const viewModels = drawing.views.map((config) => buildViewModel(rep, shape, info, resolve(config)));
+  // Las vistas ya proyectadas se reutilizan mientras no cambie la geometría (solo con la forma completa: la de roscas reales es nueva en cada llamada).
+  const cache = viewCache && shape === fullShape ? viewCache : null;
+  cache?.bind(shape);
+  const modelKey = cache ? JSON.stringify([part.features, part.params]) : '';
+  const viewModels = drawing.views.map((raw) => {
+    const config = resolve(raw);
+    if (!cache) return buildViewModel(rep, shape, info, config);
+    const key = `${modelKey}|${viewGeometryKey(config)}`;
+    const hit = cache.get(key);
+    if (hit) return { ...hit, config };
+    const model = buildViewModel(rep, shape, info, config);
+    cache.set(key, model);
+    return model;
+  });
   const mesh = meshShape(shape, { tolerance: 0.05, angularTolerance: 0.2 });
   const mass = massOverride ?? massKg(meshVolume(mesh), part.meta.material ?? '');
   const sheet = buildSheetPrimitives({ viewModels, drawing, meta: part.meta, mass, bounds: [bmin, bmax], extras, threads: threadSpecs(part) });
